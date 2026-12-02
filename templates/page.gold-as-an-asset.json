@@ -2754,7 +2754,7 @@
             "text": "<p>Every piece of jewelry is priced in two parts: <strong>the gold inside it</strong>, and <strong>the markup on top</strong>, which covers design, craftsmanship and the jeweler's margin.</p><p>The gold is worth the same wherever you buy it. The markup is where prices differ: conventional jewelers usually charge <strong>8 to 10×</strong> the value of the gold. Aura charges <strong>1.75×</strong>, and shows it on every piece.</p>",
             "weight": 5,
             "conventional_markup": 8,
-            "aura_markup": 1.75,
+            "aura_markup": "1.75",
             "chart_height": 380,
             "text_color": "{{ settings.color_palette.color1 }}",
             "muted_color": "{{ settings.color_palette.color9 }}",
