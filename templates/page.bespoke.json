@@ -596,12 +596,17 @@
                     "number": "01",
                     "title": "Design consultation",
                     "text": "A personal conversation about the piece you have in mind: a design you've fallen in love with, a sketch, a fleeting idea or simply a feeling.",
+                    "note": "",
+                    "note_size": 11,
+                    "link": "",
+                    "open_in_new_tab": false,
                     "number_column": 44,
                     "gap": 8,
                     "number_above": true,
                     "text_beside": false,
                     "text_share": 50,
                     "show_line": true,
+                    "show_line_below": false,
                     "line_color": "{{ settings.color_palette.background }}",
                     "number_preset": "custom",
                     "number_font": "var(--font-heading--family)",
@@ -635,33 +640,9 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
-                },
-                "step_image_01": {
-                  "type": "image",
-                  "name": "Step 1 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
                 }
               },
               "block_order": [
-                "step_image_01",
                 "numbered_step_01"
               ]
             },
@@ -714,12 +695,17 @@
                     "number": "02",
                     "title": "Sourcing your gemstones",
                     "text": "We select the stones for your piece, whether natural, precious, semi-precious or laboratory-grown.",
+                    "note": "",
+                    "note_size": 11,
+                    "link": "",
+                    "open_in_new_tab": false,
                     "number_column": 44,
                     "gap": 8,
                     "number_above": true,
                     "text_beside": false,
                     "text_share": 50,
                     "show_line": true,
+                    "show_line_below": false,
                     "line_color": "{{ settings.color_palette.background }}",
                     "number_preset": "custom",
                     "number_font": "var(--font-heading--family)",
@@ -753,33 +739,9 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
-                },
-                "step_image_02": {
-                  "type": "image",
-                  "name": "Step 2 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
                 }
               },
               "block_order": [
-                "step_image_02",
                 "numbered_step_02"
               ]
             },
@@ -832,12 +794,17 @@
                     "number": "03",
                     "title": "Custom CAD render",
                     "text": "You see your piece in 3D and approve it before anything is cast.",
+                    "note": "",
+                    "note_size": 11,
+                    "link": "",
+                    "open_in_new_tab": false,
                     "number_column": 44,
                     "gap": 8,
                     "number_above": true,
                     "text_beside": false,
                     "text_share": 50,
                     "show_line": true,
+                    "show_line_below": false,
                     "line_color": "{{ settings.color_palette.background }}",
                     "number_preset": "custom",
                     "number_font": "var(--font-heading--family)",
@@ -871,33 +838,9 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
-                },
-                "step_image_03": {
-                  "type": "image",
-                  "name": "Step 3 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
                 }
               },
               "block_order": [
-                "step_image_03",
                 "numbered_step_03"
               ]
             },
@@ -950,12 +893,17 @@
                     "number": "04",
                     "title": "Handcrafted in solid 18k gold",
                     "text": "Our Peruvian artisans craft the final piece, with exceptional craftsmanship and attention to detail.",
+                    "note": "",
+                    "note_size": 11,
+                    "link": "",
+                    "open_in_new_tab": false,
                     "number_column": 44,
                     "gap": 8,
                     "number_above": true,
                     "text_beside": false,
                     "text_share": 50,
                     "show_line": true,
+                    "show_line_below": false,
                     "line_color": "{{ settings.color_palette.background }}",
                     "number_preset": "custom",
                     "number_font": "var(--font-heading--family)",
@@ -989,33 +937,9 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
-                },
-                "step_image_04": {
-                  "type": "image",
-                  "name": "Step 4 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
                 }
               },
               "block_order": [
-                "step_image_04",
                 "numbered_step_04"
               ]
             }
@@ -1026,267 +950,11 @@
             "group_07",
             "group_08"
           ]
-        },
-        "group_12": {
-          "type": "group",
-          "name": "Two boxes",
-          "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": true,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-start",
-            "align_baseline": false,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "flex-start",
-            "gap": 16,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "background_color": "",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "toggle_overlay": false,
-            "overlay_color": "#00000026",
-            "overlay_style": "solid",
-            "gradient_direction": "to top",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_color": "",
-            "border_radius": 0,
-            "link": "",
-            "open_in_new_tab": false,
-            "placeholder": "",
-            "visibility": "all",
-            "mobile_first": false,
-            "scroll_on_mobile": false,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "group_10": {
-              "type": "group",
-              "name": "Transparent pricing",
-              "settings": {
-                "content_direction": "column",
-                "vertical_on_mobile": true,
-                "horizontal_alignment": "flex-start",
-                "vertical_alignment": "center",
-                "align_baseline": false,
-                "horizontal_alignment_flex_direction_column": "flex-start",
-                "vertical_alignment_flex_direction_column": "flex-start",
-                "gap": 10,
-                "width": "custom",
-                "custom_width": 49,
-                "width_mobile": "fill",
-                "custom_width_mobile": 100,
-                "height": "fit",
-                "custom_height": 100,
-                "background_media": "none",
-                "background_color": "",
-                "video_position": "cover",
-                "background_image_position": "cover",
-                "toggle_overlay": false,
-                "overlay_color": "#00000026",
-                "overlay_style": "solid",
-                "gradient_direction": "to top",
-                "border": "solid",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_color": "{{ settings.color_palette.color7 }}",
-                "border_radius": 12,
-                "link": "",
-                "open_in_new_tab": false,
-                "placeholder": "",
-                "visibility": "all",
-                "mobile_first": false,
-                "scroll_on_mobile": false,
-                "padding-block-start": 28,
-                "padding-block-end": 28,
-                "padding-inline-start": 28,
-                "padding-inline-end": 28
-              },
-              "blocks": {
-                "text_09": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>Transparent pricing</p>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "custom",
-                    "font": "var(--font-body--family)",
-                    "font_size": "0.75rem",
-                    "font_size_mobile": "",
-                    "weight": "",
-                    "line_height": "normal",
-                    "letter_spacing": "loose",
-                    "case": "uppercase",
-                    "wrap": "pretty",
-                    "text_color": "{{ settings.color_palette.color9 }}",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                },
-                "text_10": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>Bespoke pieces follow the same open formula as our collection: gold weight × today's gold price × a disclosed ×1.9 craftsmanship markup.</p>",
-                    "width": "100%",
-                    "max_width": "none",
-                    "alignment": "left",
-                    "type_preset": "custom",
-                    "font": "var(--font-body--family)",
-                    "font_size": "0.9375rem",
-                    "font_size_mobile": "0.875rem",
-                    "weight": "",
-                    "line_height": "loose",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
-                    "text_color": "{{ settings.color_palette.color1 }}",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "text_09",
-                "text_10"
-              ]
-            },
-            "group_11": {
-              "type": "group",
-              "name": "Good to know",
-              "settings": {
-                "content_direction": "column",
-                "vertical_on_mobile": true,
-                "horizontal_alignment": "flex-start",
-                "vertical_alignment": "center",
-                "align_baseline": false,
-                "horizontal_alignment_flex_direction_column": "flex-start",
-                "vertical_alignment_flex_direction_column": "flex-start",
-                "gap": 10,
-                "width": "custom",
-                "custom_width": 49,
-                "width_mobile": "fill",
-                "custom_width_mobile": 100,
-                "height": "fit",
-                "custom_height": 100,
-                "background_media": "none",
-                "background_color": "",
-                "video_position": "cover",
-                "background_image_position": "cover",
-                "toggle_overlay": false,
-                "overlay_color": "#00000026",
-                "overlay_style": "solid",
-                "gradient_direction": "to top",
-                "border": "solid",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_color": "{{ settings.color_palette.color7 }}",
-                "border_radius": 12,
-                "link": "",
-                "open_in_new_tab": false,
-                "placeholder": "",
-                "visibility": "all",
-                "mobile_first": false,
-                "scroll_on_mobile": false,
-                "padding-block-start": 28,
-                "padding-block-end": 28,
-                "padding-inline-start": 28,
-                "padding-inline-end": 28
-              },
-              "blocks": {
-                "text_11": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>Good to know</p>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "custom",
-                    "font": "var(--font-body--family)",
-                    "font_size": "0.75rem",
-                    "font_size_mobile": "",
-                    "weight": "",
-                    "line_height": "normal",
-                    "letter_spacing": "loose",
-                    "case": "uppercase",
-                    "wrap": "pretty",
-                    "text_color": "{{ settings.color_palette.color9 }}",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                },
-                "text_12": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>Bespoke pieces are made exclusively for you and are final sale, except for a verified manufacturing defect. Like every Aura piece, they join your portfolio.</p>",
-                    "width": "100%",
-                    "max_width": "none",
-                    "alignment": "left",
-                    "type_preset": "custom",
-                    "font": "var(--font-body--family)",
-                    "font_size": "0.9375rem",
-                    "font_size_mobile": "0.875rem",
-                    "weight": "",
-                    "line_height": "loose",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
-                    "text_color": "{{ settings.color_palette.color1 }}",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "text_11",
-                "text_12"
-              ]
-            }
-          },
-          "block_order": [
-            "group_10",
-            "group_11"
-          ]
         }
       },
       "block_order": [
         "group_04",
-        "group_09",
-        "group_12"
+        "group_09"
       ],
       "name": "From idea to heirloom",
       "settings": {
@@ -1376,7 +1044,7 @@
             "text_14": {
               "type": "text",
               "settings": {
-                "text": "<h2>Tell us what you have in mind</h2>",
+                "text": "<h2>tell us what you have in mind</h2>",
                 "width": "fit-content",
                 "max_width": "none",
                 "alignment": "left",
@@ -1403,7 +1071,7 @@
             "text_15": {
               "type": "text",
               "settings": {
-                "text": "<p>We'll write back to set up your design consultation.</p>",
+                "text": "<p>we'll write back to set up your design consultation.</p>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "left",
@@ -1439,13 +1107,13 @@
                 "stack_fields": true,
                 "show_phone": true,
                 "show_reference_upload": true,
-                "reference_label": "Have a reference in mind? Feel free to upload it",
+                "reference_label": "have a reference in mind? Feel free to upload it",
                 "reference_upload_url": "https://aura-gold-price.helloauracapital.workers.dev/references",
                 "phone_required": true,
-                "name_label": "Name",
-                "email_label": "Email",
-                "phone_label": "Phone",
-                "message_label": "Tell us about your piece",
+                "name_label": "name",
+                "email_label": "email",
+                "phone_label": "phone",
+                "message_label": "tell us about your piece",
                 "message_rows": 5,
                 "show_topic": false,
                 "topic_label": "What is it about?",
