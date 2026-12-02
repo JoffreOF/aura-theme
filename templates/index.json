@@ -3236,7 +3236,7 @@
                       "type": "numbered-step",
                       "settings": {
                         "number": "01",
-                        "title": "Request",
+                        "title": "request",
                         "text": "Choose a jewel in your portfolio and send a request.",
                         "note": "",
                         "note_size": 11,
@@ -3287,7 +3287,7 @@
                       "type": "numbered-step",
                       "settings": {
                         "number": "02",
-                        "title": "Review",
+                        "title": "review",
                         "text": "We check your jewel and its certificate of authenticity.",
                         "note": "",
                         "note_size": 11,
@@ -3338,7 +3338,7 @@
                       "type": "numbered-step",
                       "settings": {
                         "number": "03",
-                        "title": "Offer",
+                        "title": "offer",
                         "text": "You receive an offer based on the gold value of your jewel. The choice is yours.",
                         "note": "",
                         "note_size": 11,
