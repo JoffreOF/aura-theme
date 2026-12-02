@@ -36,9 +36,9 @@ gold-reasons{display:block;width:100%;min-width:0}
  .ga-reasons[data-ready] .ga-reason[data-active]{flex:1 1 0}
  .ga-reasons[data-ready] .ga-reason:not([data-active]) .ga-reason__button{height:100%;flex-direction:column-reverse;padding:28px 12px}
  .ga-reasons[data-ready] .ga-reason:not([data-active]) .ga-reason__label{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--ga-title-font-family,var(--font-heading--family));font-size:clamp(17px,1.8vw,26px);letter-spacing:0;text-transform:none;white-space:nowrap}
- .ga-reasons[data-ready] .ga-reason[data-active] .ga-reason__button{padding:36px 36px 24px;align-items:flex-start}
- .ga-reasons[data-ready] .ga-reason[data-active] .ga-reason__number{font-size:80px}
- .ga-reasons[data-ready] .ga-reason__body{padding:0 36px 36px;justify-content:flex-end}
+ .ga-reasons[data-ready] .ga-reason[data-active] .ga-reason__button{padding:28px 32px 12px;align-items:flex-start}
+ .ga-reasons[data-ready] .ga-reason[data-active] .ga-reason__number{font-size:56px}
+ .ga-reasons[data-ready] .ga-reason__body{padding:0 32px 28px;gap:14px;justify-content:flex-end}
 }
 @media(max-width:749px){.ga-reason__heading{font-size:var(--ga-title-font-size-mobile,var(--ga-title-font-size,2rem))}.ga-reason__copy{font-size:var(--ga-body-font-size-mobile,var(--ga-body-font-size,1rem))}}
 @media(prefers-reduced-motion:reduce){.ga-reasons[data-ready] .ga-reason{transition:none}.ga-reason__progress{display:none!important}}
@@ -74,10 +74,10 @@ gold-reasons{display:block;width:100%;min-width:0}
       "type": "range",
       "id": "panel_height",
       "label": "Panel height on desktop",
-      "min": 440,
+      "min": 320,
       "max": 720,
       "step": 4,
-      "default": 540,
+      "default": 420,
       "unit": "px"
     },
     {

@@ -313,7 +313,13 @@
     color: var(--fs-strong, inherit);
   }
 
+  /* Gold price per gram: only the ounce price (the number from the chart) is gold; 31.1 and the fraction line use
+     the main text colour (client 2026-12-01). */
   .fs__term--gold .fs__v {
+    color: var(--fs-strong, inherit);
+  }
+
+  .fs__term--gold .fs__fr:first-child {
     color: var(--fs-accent, #c4a35a);
   }
 

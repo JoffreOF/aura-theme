@@ -179,6 +179,16 @@
                 {%- endif -%}
               {%- endfor -%}
             </select>
+            <script>
+              // A link can pick the topic: /pages/contact?topic=buyback selects the first option containing "buyback".
+              (() => {
+                const select = document.currentScript.previousElementSibling;
+                const wanted = (new URLSearchParams(location.search).get('topic') || '').trim().toLowerCase();
+                if (!wanted || !select) return;
+                const match = [...select.options].find((o) => o.value.toLowerCase().includes(wanted));
+                if (match) select.value = match.value;
+              })();
+            </script>
           </div>
         {%- endif -%}
         {%- if s.show_order_number -%}
@@ -625,7 +635,7 @@
       "type": "textarea",
       "id": "topic_options",
       "label": "Dropdown choices",
-      "info": "One per line.",
+      "info": "One per line. A link can preselect one: /pages/contact?topic=buyback",
       "default": "Gold & investing\nMy order\nMy portfolio\nSelling a piece back (buyback)\nBespoke\nSomething else",
       "visible_if": "{{ block.settings.show_topic }}"
     },

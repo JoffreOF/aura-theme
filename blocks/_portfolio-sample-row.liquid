@@ -1,9 +1,10 @@
 {%- doc -%}
-  One sample piece of the "virtual portfolio" table (blocks/portfolio-sample-table.liquid). Numbers are worked out from the shop's data:
-    gold value then  = round(weight x 18k gram price on the purchase date, 2)   (last entry of gold.price_history on or before that date)
-    you paid         = round(weight x 18k gram price on that date x markup, 2)   (markup with stones when the box is ticked)
+  One sample piece of the "virtual portfolio" table (blocks/portfolio-sample-table.liquid), laid out like the client's
+  "My jewelry collection" table (2026-12-01): photo with its number, piece, bought, 18k gold (1 decimal), cost basis,
+  gold value today with the change, a small "since purchase" line and Request buyback. Numbers come from the shop's data:
+    cost basis       = round(weight x 18k gram price on the purchase date, 2)   (last entry of gold.price_history on or before that date)
     gold value today = round(weight x gold.price_18k_per_g, 2)
-    fine gold        = 75% of the weight
+    since purchase   = the 18k gram price from the purchase date to today (at most about 48 points)
   The row prints its numbers as data attributes; the table block adds them up. A sample, not a real customer's portfolio.
 {%- enddoc -%}
 
@@ -13,87 +14,125 @@
   assign gram_now = shop.metafields.gold.price_18k_per_g.value | times: 1.0
   assign weight = s.weight | times: 1.0
 
-  assign markup = shop.metafields.gold.markup.value | times: 1.0
-  if s.with_stones
-    assign markup = shop.metafields.gold.markup_stones.value | times: 1.0
-    if markup <= 0
-      assign markup = s.markup_stones | times: 1.0
-    endif
-  endif
-
   # Price on the purchase date: the last history entry on or before it (the first entry if the date is earlier).
   assign first_entry = history | first
   assign gram_then = first_entry[1] | times: 1.0
+  assign spark_count = 0
   for entry in history
     if entry[0] <= s.bought_date
       assign gram_then = entry[1] | times: 1.0
     else
-      break
+      assign spark_count = spark_count | plus: 1
     endif
   endfor
 
   assign show = false
-  if gram_now > 0 and gram_then > 0 and weight > 0 and markup > 0
+  if gram_now > 0 and gram_then > 0 and weight > 0
     assign show = true
     assign then_cents = weight | times: gram_then | times: 100 | round
-    assign paid_cents = weight | times: gram_then | times: markup | times: 100 | round
     assign now_cents = weight | times: gram_now | times: 100 | round
     assign diff_cents = now_cents | minus: then_cents
-    assign diff_abs = diff_cents
+    assign diff_abs = diff_cents | abs
     assign sign = '+'
     assign direction = 'up'
     if diff_cents < 0
-      assign diff_abs = diff_cents | times: -1
       assign sign = '−'
       assign direction = 'down'
     endif
-    assign pct = diff_cents | times: 100.0 | divided_by: then_cents
-    if pct < 0
-      assign pct = pct | times: -1
-    endif
-    assign fine_gold = weight | times: 0.75 | round: 2
-    assign link = s.link | default: '/pages/contact'
+    assign pct = diff_cents | times: 100.0 | divided_by: then_cents | abs | round: 2
+
+    # 18k weight with one decimal, built from whole tenths so 5 prints as 5.0.
+    assign tenths = weight | times: 10 | round
+    assign tenth = tenths | modulo: 10
+    assign whole = tenths | minus: tenth | divided_by: 10
+    assign grams_text = whole | append: '.' | append: tenth
+
+    assign link = s.link | default: '/pages/contact?topic=buyback'
 
     # Date written from the text itself (YYYY-MM-DD): the date filter can shift a day with time zones.
     assign month_names = 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec' | split: ','
     assign date_parts = s.bought_date | split: '-'
     assign month_index = date_parts[1] | plus: 0 | minus: 1
     assign day_number = date_parts[2] | plus: 0
-    assign year_short = date_parts[0] | slice: 2, 2
-    assign bought_text = month_names[month_index] | append: ' ' | append: day_number | append: ', ' | append: year_short
+    assign bought_text = month_names[month_index] | append: ' ' | append: day_number | append: ', ' | append: date_parts[0]
+
+    # Since purchase: the price on the purchase date, every n-th later entry (about 48 points) and today's price.
+    assign every = spark_count | divided_by: 48 | floor | plus: 1
+    assign spark = gram_then | append: ','
+    assign n = 0
+    for entry in history
+      if entry[0] > s.bought_date
+        assign keep = n | modulo: every
+        if keep == 0
+          assign spark = spark | append: entry[1] | append: ','
+        endif
+        assign n = n | plus: 1
+      endif
+    endfor
+    assign spark = spark | append: gram_now
+    assign spark_values = spark | split: ','
+    assign lo = gram_then
+    assign hi = gram_then
+    for v in spark_values
+      assign value = v | times: 1.0
+      if value < lo
+        assign lo = value
+      endif
+      if value > hi
+        assign hi = value
+      endif
+    endfor
+    assign span = hi | minus: lo
+    if span <= 0
+      assign span = 1
+    endif
+    assign last_index = spark_values.size | minus: 1
+    if last_index < 1
+      assign last_index = 1
+    endif
+    assign spark_points = ''
+    for v in spark_values
+      assign value = v | times: 1.0
+      assign px = forloop.index0 | times: 96.0 | divided_by: last_index | round: 1
+      assign py = value | minus: lo | times: 26.0 | divided_by: span
+      assign py = 30 | minus: py | round: 1
+      assign spark_points = spark_points | append: px | append: ',' | append: py | append: ' '
+    endfor
+    assign base_y = gram_then | minus: lo | times: 26.0 | divided_by: span
+    assign base_y = 30 | minus: base_y | round: 1
   endif
 -%}
 
 {%- if show -%}
-  <tr
-    class="ps__row"
+  <div
+    class="ps__hr ps__it"
     data-weight="{{ weight }}"
     data-then="{{ then_cents | divided_by: 100.0 }}"
     data-now="{{ now_cents | divided_by: 100.0 }}"
     {{ block.shopify_attributes }}
   >
-    <td class="ps__piece">
-      <span class="ps__cell">
-        <span class="ps__thumb">
-          {%- if s.image != blank -%}
-            {{ s.image | image_url: width: 160 | image_tag: loading: 'lazy', alt: s.name }}
-          {%- endif -%}
-        </span>
-        <span class="ps__name">{{ s.name }}</span>
-      </span>
-    </td>
-    <td data-label="{{ 'blocks.portfolio_sample_table.bought' | t }}">{{ bought_text }}</td>
-    <td data-label="{{ 'blocks.portfolio_sample_table.fine_gold_short' | t }}">{{ fine_gold }} g</td>
-    <td data-label="{{ 'blocks.portfolio_sample_table.you_paid' | t }}">{{ paid_cents | money }}</td>
-    <td data-label="{{ 'blocks.portfolio_sample_table.value_then' | t }}">{{ then_cents | money }}</td>
-    <td data-label="{{ 'blocks.portfolio_sample_table.value_today' | t }}">{{ now_cents | money }}</td>
-    <td data-label="{{ 'blocks.portfolio_sample_table.change' | t }}" class="ps__change ps__change--{{ direction }}">
-      {{ sign }}{{ diff_abs | money }} <span class="ps__pct">{{ sign }}{{ pct | round: 2 }}%</span>
-    </td>
-    <td class="ps__action"><a class="ps__buyback" href="{{ link }}">{{ 'blocks.portfolio_sample_table.request_buyback' | t }}</a></td>
-  </tr>
+    <div class="ps__th">
+      {%- if s.image != blank -%}
+        {{ s.image | image_url: width: 160 | image_tag: loading: 'lazy', alt: s.name }}
+      {%- endif -%}
+      <span class="ps__nb" aria-hidden="true"></span>
+    </div>
+    <div class="ps__nm"><b>{{ s.name }}</b></div>
+    <div class="ps__c" data-l="{{ 'blocks.portfolio_sample_table.bought' | t }}">{{ bought_text }}</div>
+    <div class="ps__c" data-l="{{ 'blocks.portfolio_sample_table.gold_18k' | t }}">{{ grams_text }} g</div>
+    <div class="ps__c" data-l="{{ 'blocks.portfolio_sample_table.cost_basis' | t }}">{{ then_cents | money }}</div>
+    <div class="ps__c ps__c--value" data-l="{{ 'blocks.portfolio_sample_table.value_today' | t }}">
+      <b>{{ now_cents | money }}</b>
+      <small class="ps__change--{{ direction }}">{{ sign }}{{ diff_abs | money }} · {{ sign }}{{ pct }}%</small>
+    </div>
+    <svg class="ps__spk ps__change--{{ direction }}" viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <line x1="0" x2="96" y1="{{ base_y }}" y2="{{ base_y }}" class="ps__spk-base"/>
+      <polyline points="{{ spark_points | strip }}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="ps__act"><a class="ps__buyback" href="{{ link }}">{{ 'blocks.portfolio_sample_table.request_buyback' | t }}</a></div>
+  </div>
 {%- elsif request.design_mode -%}
-  <tr><td colspan="8">Row hidden: the shop needs gold.price_18k_per_g, gold.markup and gold.price_history, and a weight above 0.</td></tr>
+  <div class="ps__hr" {{ block.shopify_attributes }}>Row hidden: the shop needs gold.price_18k_per_g and gold.price_history, and a weight above 0.</div>
 {%- endif -%}
 
 {% schema %}
@@ -103,7 +142,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "One piece of the sample portfolio. Gold value then, you paid and gold value today are worked out from the shop's price history and markup."
+      "content": "One piece of the sample portfolio. Cost basis (gold value on the purchase date), gold value today and the since-purchase line come from the shop's price history."
     },
     {
       "type": "text",
@@ -155,7 +194,7 @@
       "type": "url",
       "id": "link",
       "label": "Request buyback link",
-      "info": "Empty goes to the contact page."
+      "info": "Empty goes to the contact page with Selling a piece back (buyback) picked."
     }
   ]
 }

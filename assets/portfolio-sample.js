@@ -1,5 +1,5 @@
-// Sample portfolio table: adds up the rows (blocks/_portfolio-sample-row.liquid) for the summary of
-// blocks/portfolio-sample-table.liquid. Each row carries its weight and its gold value then and today as data attributes,
+// Sample portfolio table: adds up the rows (blocks/_portfolio-sample-row.liquid) for the summary and the Total row of
+// blocks/portfolio-sample-table.liquid. Gold weights show one decimal (client 2026-12-01). Each row carries its weight and its gold value then and today as data attributes,
 // worked out from the shop's gold price history. No third-party code.
 
 class PortfolioSample extends HTMLElement {
@@ -7,7 +7,7 @@ class PortfolioSample extends HTMLElement {
     this.#update();
     // the theme editor adds, moves and removes rows inside the table
     this.#observer = new MutationObserver(() => this.#update());
-    const body = this.querySelector('tbody');
+    const body = this.querySelector('.ps__rows');
     if (body) this.#observer.observe(body, { childList: true });
   }
 
@@ -18,11 +18,13 @@ class PortfolioSample extends HTMLElement {
   #observer;
 
   #update() {
-    const rows = Array.from(this.querySelectorAll('tr[data-weight]'));
+    const rows = Array.from(this.querySelectorAll('[data-weight]'));
+    let grams = 0;
     let fine = 0;
     let now = 0;
     let then = 0;
     for (const row of rows) {
+      grams += Number(row.dataset.weight);
       fine += Number(row.dataset.weight) * 0.75;
       now += Number(row.dataset.now);
       then += Number(row.dataset.then);
@@ -35,7 +37,7 @@ class PortfolioSample extends HTMLElement {
       return el;
     };
     set('pieces', String(rows.length));
-    set('fine', `${fine.toFixed(2)} g`);
+    set('fine', `${fine.toFixed(1)} g`);
     set('value', money(now));
 
     const diff = now - then;
@@ -45,6 +47,18 @@ class PortfolioSample extends HTMLElement {
     const direction = diff >= 0 ? 'up' : 'down';
     if (change) change.dataset.direction = direction;
     if (pct) pct.dataset.direction = direction;
+
+    // Total row
+    const tot = (name, text) => {
+      const el = this.querySelector(`[data-tot="${name}"]`);
+      if (el) el.textContent = text;
+      return el;
+    };
+    tot('grams', `${grams.toFixed(1)} g`);
+    tot('basis', money(then));
+    tot('value', money(now));
+    const totChange = tot('change', then ? `${sign}${money(Math.abs(diff))} · ${sign}${Math.abs((diff / then) * 100).toFixed(2)}%` : '');
+    if (totChange) totChange.dataset.direction = direction;
   }
 }
 
