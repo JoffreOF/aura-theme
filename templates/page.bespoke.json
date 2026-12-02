@@ -635,9 +635,33 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
+                },
+                "step_image_01": {
+                  "type": "image",
+                  "name": "Step 1 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
+                "step_image_01",
                 "numbered_step_01"
               ]
             },
@@ -729,9 +753,33 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
+                },
+                "step_image_02": {
+                  "type": "image",
+                  "name": "Step 2 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
+                "step_image_02",
                 "numbered_step_02"
               ]
             },
@@ -823,9 +871,33 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
+                },
+                "step_image_03": {
+                  "type": "image",
+                  "name": "Step 3 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
+                "step_image_03",
                 "numbered_step_03"
               ]
             },
@@ -917,9 +989,33 @@
                     "padding-block-end": 18
                   },
                   "blocks": {}
+                },
+                "step_image_04": {
+                  "type": "image",
+                  "name": "Step 4 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
+                "step_image_04",
                 "numbered_step_04"
               ]
             }

@@ -1,0 +1,347 @@
+{%- doc -%}
+  A card that turns over: the photo (with its title) on the front, the text on the back (About us, "Our materials",
+  client 2026-12-02: "when you hover over the image it rotates on its axis and the text shows on the back").
+  Mouse: turns on hover. Touch and keyboard: tap / Enter turns it. Without a photo the theme placeholder is shown.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  case s.ratio
+    when 'portrait'
+      assign ratio = '4 / 5'
+    when 'landscape'
+      assign ratio = '4 / 3'
+    else
+      assign ratio = '1 / 1'
+  endcase
+-%}
+
+<flip-card
+  class="flip-card spacing-style"
+  style="
+    {% render 'spacing-padding', settings: s %}
+    --fc-ratio: {{ ratio }};
+    --fc-radius: {{ s.corner_radius }}px;
+    --fc-title-size: {{ s.title_size }}px;
+    --fc-title-size-mobile: {{ s.title_size_mobile }}px;
+    --fc-text-size: {{ s.text_size }}px;
+    {% if s.back_background != blank %}--fc-back-bg: {{ s.back_background }};{% endif %}
+    {% if s.back_text != blank %}--fc-back-text: {{ s.back_text }};{% endif %}
+    {% if s.title_color != blank %}--fc-title: {{ s.title_color }};{% endif %}
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="flip-card__inner" tabindex="0" role="button" aria-pressed="false" aria-label="{{ s.title | strip_html | escape }}">
+    <div class="flip-card__face flip-card__front">
+      {%- if s.image != blank -%}
+        {{ s.image | image_url: width: 1200 | image_tag: class: 'flip-card__img', loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', alt: s.image.alt | default: s.title }}
+      {%- else -%}
+        {{ 'detailed-apparel-1' | placeholder_svg_tag: 'flip-card__img flip-card__placeholder' }}
+      {%- endif -%}
+      {%- if s.show_front_title and s.title != blank -%}
+        <span class="flip-card__front-title">{{ s.title }}</span>
+      {%- endif -%}
+      {%- if s.hint != blank -%}<span class="flip-card__hint" aria-hidden="true">{{ s.hint }}</span>{%- endif -%}
+    </div>
+    <div class="flip-card__face flip-card__back">
+      {%- if s.title != blank -%}<h3 class="flip-card__title">{{ s.title }}</h3>{%- endif -%}
+      <div class="flip-card__text">{{ s.text }}</div>
+    </div>
+  </div>
+</flip-card>
+
+<script>
+  if (!customElements.get('flip-card')) {
+    customElements.define(
+      'flip-card',
+      class extends HTMLElement {
+        connectedCallback() {
+          const inner = this.querySelector('.flip-card__inner');
+          if (!inner) return;
+          const flip = () => {
+            const on = !this.classList.contains('is-flipped');
+            this.classList.toggle('is-flipped', on);
+            inner.setAttribute('aria-pressed', String(on));
+          };
+          // Touch screens have no hover: a tap turns the card.
+          inner.addEventListener('click', () => {
+            if (!matchMedia('(hover: hover)').matches) flip();
+          });
+          inner.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              flip();
+            }
+          });
+        }
+      }
+    );
+  }
+</script>
+
+{% stylesheet %}
+  flip-card {
+    display: block;
+    width: 100%;
+    perspective: 1600px;
+  }
+
+  .flip-card__inner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--fc-ratio, 1 / 1);
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+    cursor: pointer;
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    flip-card:hover .flip-card__inner {
+      transform: rotateY(180deg);
+    }
+  }
+
+  flip-card.is-flipped .flip-card__inner,
+  flip-card:focus-within .flip-card__inner:focus-visible {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card__face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--fc-radius, 12px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flip-card__front {
+    background: rgb(var(--color-foreground-rgb) / 0.06);
+  }
+
+  .flip-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .flip-card__placeholder {
+    fill: rgb(var(--color-foreground-rgb) / 0.35);
+  }
+
+  .flip-card__front-title {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 48px 24px 20px;
+    font-family: var(--font-heading--family);
+    font-size: var(--fc-title-size-mobile, 24px);
+    line-height: 1.1;
+    color: #fffaf8;
+    background: linear-gradient(to top, rgb(40 18 33 / 0.7), transparent);
+  }
+
+  .flip-card__hint {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 5px 10px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fffaf8;
+    background: rgb(40 18 33 / 0.45);
+    border-radius: 999px;
+  }
+
+  .flip-card__back {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: clamp(20px, 4vw, 40px);
+    overflow-y: auto;
+    color: var(--fc-back-text, #fffaf8);
+    background: var(--fc-back-bg, #4a253d);
+    transform: rotateY(180deg);
+  }
+
+  .flip-card__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: var(--fc-title-size-mobile, 24px);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--fc-title, inherit);
+  }
+
+  .flip-card__text {
+    font-size: var(--fc-text-size, 15px);
+    line-height: 1.6;
+  }
+
+  .flip-card__text p {
+    margin: 0 0 0.8em;
+  }
+
+  .flip-card__text p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .flip-card__front-title,
+    .flip-card__title {
+      font-size: var(--fc-title-size, 34px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flip-card__inner {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Flip card",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Photo on the front, text on the back. Turns on hover; on phones a tap turns it."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Shape",
+      "options": [
+        { "value": "square", "label": "Square" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "landscape", "label": "Landscape" }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Solid 18k gold"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_front_title",
+      "label": "Show the title on the photo",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "hint",
+      "label": "Small tag on the photo",
+      "info": "E.g. Hover to read. Empty: no tag.",
+      "default": "Hover to read"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text on the back",
+      "default": "<p>Write what the photo shows.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Title size on mobile",
+      "min": 14,
+      "max": 44,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 11,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "back_background",
+      "label": "Back background"
+    },
+    {
+      "type": "color",
+      "id": "back_text",
+      "label": "Back text"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Back title"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Flip card",
+      "category": "Media"
+    }
+  ]
+}
+{% endschema %}
