@@ -1,6 +1,8 @@
 {%- doc -%}
-  Live gold price for the announcement bar: label, 18k gram price, change since the previous price, update note.
-  The change is hidden unless the two latest history entries are at most 5 days apart.
+  Live gold price for the announcement bar, in the order Bloomberg uses (client 2026-12-01):
+  "18K GOLD $88.09/g ▲ +0.38 (+0.43%) vs yesterday | Your jewelry is an investment. Its value updates daily."
+  The change is hidden unless the two latest history entries are at most 5 days apart. Optionally scrolls like the
+  homepage gold tape.
 {%- enddoc -%}
 
 {% render 'text-block-styles' %}
@@ -42,26 +44,34 @@
       assign previous_value = previous[1] | times: 1.0
       if gap_days >= 0 and gap_days <= 5 and previous_value > 0
         assign show_change = true
-        assign change_percent = latest_value | minus: previous_value | times: 100.0 | divided_by: previous_value
-        assign change_abs = change_percent
-        if change_percent < 0
-          assign change_abs = change_percent | times: -1
+        # Change per gram in cents and in hundredths of a percent, built from whole numbers (two decimals each).
+        assign diff = latest_value | minus: previous_value
+        assign diff_cents = diff | times: 100 | round
+        assign abs_cents = diff_cents | abs
+        assign abs_hundredths = diff | times: 10000.0 | divided_by: previous_value | round | abs
+        assign direction = 'flat'
+        assign sign = ''
+        if diff_cents > 0
+          assign direction = 'up'
+          assign sign = '+'
+        elsif diff_cents < 0
+          assign direction = 'down'
+          assign sign = '−'
         endif
 
-        # One decimal built from whole tenths, so 1.0 never prints as 1 and a zero change is detected
-        # by a number comparison, not by comparing text.
-        assign tenths = change_abs | times: 10 | round
-        assign tenth_digit = tenths | modulo: 10
-        assign whole_percent = tenths | minus: tenth_digit | divided_by: 10
-        assign change_text = whole_percent | append: '.' | append: tenth_digit
-        assign direction = 'flat'
-        if tenths > 0
-          if change_percent > 0
-            assign direction = 'up'
-          else
-            assign direction = 'down'
-          endif
+        assign part = abs_cents | modulo: 100
+        assign whole = abs_cents | minus: part | divided_by: 100
+        if part < 10
+          assign part = '0' | append: part
         endif
+        assign amount_text = sign | append: whole | append: '.' | append: part
+
+        assign part = abs_hundredths | modulo: 100
+        assign whole = abs_hundredths | minus: part | divided_by: 100
+        if part < 10
+          assign part = '0' | append: part
+        endif
+        assign percent_text = sign | append: whole | append: '.' | append: part | append: '%'
       endif
     endif
   endif
@@ -97,27 +107,51 @@
     {{ block.shopify_attributes }}
     aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
   >
-    <div class="announcement-bar__text gold-announcement">
+    {%- capture gold_item -%}
       <span class="gold-announcement__main">
         <span class="gold-announcement__label">{{ 'blocks.gold_price_bar.label' | t }}</span>
         <span class="gold-announcement__price">{{ 'blocks.gold_price_bar.price' | t: price: price_text }}</span>
         {%- if show_change -%}
           <span class="gold-announcement__change gold-announcement__change--{{ direction }}">
             {%- if direction == 'up' -%}
-              <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 6.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="gold-announcement__arrow" aria-hidden="true">▲</span>
             {%- elsif direction == 'down' -%}
-              <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="gold-announcement__arrow" aria-hidden="true">▼</span>
             {%- endif -%}
-            {{ change_text }}%
+            {%- if block_settings.show_amount -%}
+              <span>{{ amount_text }}</span>
+              <span>({{ percent_text }})</span>
+            {%- else -%}
+              <span>{{ percent_text }}</span>
+            {%- endif -%}
+            <span class="gold-announcement__versus">{{ 'blocks.gold_price_bar.versus' | t }}</span>
           </span>
         {%- endif -%}
       </span>
       {%- if block_settings.show_note -%}
+        <span class="gold-announcement__sep{% if block_settings.hide_note_on_mobile %} gold-announcement__note--hide-mobile{% endif %}" aria-hidden="true">|</span>
         <span class="gold-announcement__note{% if block_settings.hide_note_on_mobile %} gold-announcement__note--hide-mobile{% endif %}">
           {{- 'blocks.gold_price_bar.note' | t -}}
         </span>
       {%- endif -%}
-    </div>
+    {%- endcapture -%}
+
+    {%- if block_settings.scroll -%}
+      <div
+        class="announcement-bar__text gold-announcement gold-announcement--scroll"
+        style="--gold-bar-speed: {{ block_settings.scroll_speed | default: 40 }}s;"
+      >
+        <div class="gold-announcement__track">
+          {%- for i in (1..8) -%}
+            <span class="gold-announcement__item"{% if i > 1 %} aria-hidden="true"{% endif %}>{{ gold_item }}</span>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- else -%}
+      <div class="announcement-bar__text gold-announcement">
+        <span class="gold-announcement__item">{{ gold_item }}</span>
+      </div>
+    {%- endif -%}
   </slideshow-slide>
 {%- elsif request.design_mode -%}
   <slideshow-slide ref="slides[]" class="announcement-bar__slide" {{ block.shopify_attributes }} aria-hidden="false">
@@ -169,9 +203,57 @@
     gap: 0.25em;
   }
 
-  .gold-announcement__change svg {
-    width: 0.7em;
-    height: 0.7em;
+  .gold-announcement__item {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: var(--gold-bar-gap, 28px);
+    row-gap: 4px;
+  }
+
+  .gold-announcement__arrow {
+    font-size: 0.75em;
+  }
+
+  .gold-announcement__sep {
+    opacity: calc(var(--gold-bar-note-opacity, 0.8) * 0.6);
+  }
+
+  /* Scrolling: eight copies in a row, moved left by half the row so the loop has no visible seam. */
+  .gold-announcement--scroll {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
+
+  .gold-announcement__track {
+    display: flex;
+    width: max-content;
+    animation: gold-bar-scroll var(--gold-bar-speed, 40s) linear infinite;
+  }
+
+  .gold-announcement--scroll:hover .gold-announcement__track {
+    animation-play-state: paused;
+  }
+
+  .gold-announcement--scroll .gold-announcement__item {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    padding-inline-end: calc(var(--gold-bar-gap, 28px) * 2);
+  }
+
+  @keyframes gold-bar-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gold-announcement__track {
+      animation: none;
+    }
   }
 
   .gold-announcement__note {
@@ -196,7 +278,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Live gold price from the shop metafield gold.price_18k_per_g. The change compares the two latest entries of gold.price_history and only shows when they are 5 days apart or less. Wording is in the theme language files (blocks.gold_price_bar)."
+      "content": "Live gold price from the shop metafield gold.price_18k_per_g. The change compares the two latest entries of gold.price_history and only shows when they are 5 days apart or less. Wording (18k gold, vs yesterday, the message) is in the theme language files (blocks.gold_price_bar)."
     },
     {
       "type": "checkbox",
@@ -206,8 +288,32 @@
     },
     {
       "type": "checkbox",
+      "id": "show_amount",
+      "label": "Show the change in dollars before the %",
+      "default": true,
+      "visible_if": "{{ block.settings.show_change }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "scroll",
+      "label": "Scroll like a ticker",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "label": "Time for one loop",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 40,
+      "visible_if": "{{ block.settings.scroll }}"
+    },
+    {
+      "type": "checkbox",
       "id": "show_note",
-      "label": "Show the update note",
+      "label": "Show the message",
       "default": true
     },
     {

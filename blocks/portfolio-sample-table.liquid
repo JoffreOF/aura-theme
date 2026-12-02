@@ -1,7 +1,7 @@
 {%- doc -%}
   "Marked to market, daily": a dark "MY AURA" block with a summary (pieces, fine gold held, gold value today, change since
   purchase) and a table of sample pieces. The pieces are blocks (_portfolio-sample-row) that work out their own numbers from the
-  shop's gold price history; assets/portfolio-sample.js adds them up for the summary. It is a sample, tagged as such, not a real portfolio.
+  shop's gold price history; assets/portfolio-sample.js adds them up for the summary and the Total row. Table layout: the client's "My jewelry collection" (2026-12-01). It is a sample, tagged as such, not a real portfolio.
   Column and summary words are in the locale file (blocks.portfolio_sample_table).
 {%- enddoc -%}
 
@@ -45,24 +45,29 @@
     </div>
   </dl>
 
-  <div class="ps__scroll">
-    <table class="ps__tbl">
-      <thead>
-        <tr>
-          <th>{{ 'blocks.portfolio_sample_table.piece' | t }}</th>
-          <th>{{ 'blocks.portfolio_sample_table.bought' | t }}</th>
-          <th>{{ 'blocks.portfolio_sample_table.fine_gold_short' | t }}</th>
-          <th>{{ 'blocks.portfolio_sample_table.you_paid' | t }}</th>
-          <th>{{ 'blocks.portfolio_sample_table.value_then' | t }}</th>
-          <th>{{ 'blocks.portfolio_sample_table.value_today' | t }}</th>
-          <th>{{ 'blocks.portfolio_sample_table.change' | t }}</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% content_for 'blocks' %}
-      </tbody>
-    </table>
+  <div class="ps__hl">
+    <div class="ps__hr ps__hr--head" aria-hidden="true">
+      <span></span>
+      <span>{{ 'blocks.portfolio_sample_table.piece' | t }}</span>
+      <span>{{ 'blocks.portfolio_sample_table.bought' | t }}</span>
+      <span>{{ 'blocks.portfolio_sample_table.gold_18k' | t }}</span>
+      <span>{{ 'blocks.portfolio_sample_table.cost_basis' | t }}</span>
+      <span>{{ 'blocks.portfolio_sample_table.value_today' | t }}</span>
+      <span>{{ 'blocks.portfolio_sample_table.since_purchase' | t }}</span>
+      <span></span>
+    </div>
+    <div class="ps__rows">
+      {% content_for 'blocks' %}
+    </div>
+    <div class="ps__tot">
+      <span class="ps__lbl">{{ 'blocks.portfolio_sample_table.total' | t }}</span>
+      <span></span>
+      <span data-tot="grams"></span>
+      <span data-tot="basis"></span>
+      <span><b data-tot="value"></b><small data-tot="change"></small></span>
+      <span></span>
+      <span></span>
+    </div>
   </div>
 </portfolio-sample>
 
@@ -159,98 +164,163 @@
     color: var(--ps-down, #eba3a3);
   }
 
-  .ps__tbl {
-    width: 100%;
-    border-collapse: collapse;
+  /* Table, laid out like the client's "My jewelry collection" (2026-12-01): one grid per row. Phones and tablets:
+     photo on the left, the numbers in two columns with small labels. */
+  .ps__hl {
+    counter-reset: ps-row;
+    padding: 8px 12px 4px;
     font-size: 14px;
   }
 
-  .ps__tbl thead {
-    display: none;
-  }
-
-  .ps__row {
+  .ps__hr {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px 16px;
-    padding: 20px 24px;
-    border-block-end: 1px solid var(--ps-line, rgb(242 234 230 / 0.1));
+    align-items: start;
+    padding: 16px 8px;
+    border-block-end: 1px solid var(--ps-line, rgb(242 234 230 / 0.14));
+    border-radius: 12px;
+    transition: background 0.3s;
   }
 
-  .ps__row:last-child {
+  .ps__rows > .ps__hr:last-child {
     border-block-end: 0;
   }
 
-  .ps__row td {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 0;
-    text-align: start;
+  .ps__it {
+    counter-increment: ps-row;
   }
 
-  .ps__row td[data-label]::before {
-    content: attr(data-label);
+  .ps__it:hover {
+    background: rgb(242 234 230 / 0.04);
+  }
+
+  .ps__hr--head,
+  .ps__tot {
+    display: none;
+  }
+
+  .ps__th {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-row: span 4;
+    width: 60px;
+    height: 60px;
+    overflow: hidden;
+    background: #fffaf8;
+    border-radius: 12px;
+  }
+
+  .ps__th img {
+    width: 86%;
+    height: 86%;
+    object-fit: contain;
+  }
+
+  .ps__nb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
     font-size: 10px;
+    color: var(--ps-text, #f2eae6);
+    background: var(--ps-bg, #4a253d);
+    border-radius: 50%;
+  }
+
+  .ps__nb::before {
+    content: counter(ps-row);
+  }
+
+  .ps__nm {
+    grid-column: 2 / 4;
+  }
+
+  .ps__nm b {
+    display: block;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.3;
+    text-transform: lowercase;
+  }
+
+  .ps__c {
+    white-space: nowrap;
+  }
+
+  .ps__c::before {
+    content: attr(data-l);
+    display: block;
+    margin-block-end: 3px;
+    font-size: 10px;
+    font-weight: 500;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--ps-muted, #c2aebc);
   }
 
-  .ps__piece,
-  .ps__action {
-    grid-column: 1 / -1;
-  }
-
-  .ps__cell {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .ps__thumb {
+  .ps__c small,
+  .ps__tot small {
     display: block;
-    flex: none;
-    width: 56px;
-    height: 56px;
-    overflow: hidden;
-    background: rgb(242 234 230 / 0.08);
-    border-radius: min(var(--ps-radius, 0px), 10px);
+    margin-block-start: 2px;
+    font-size: 11px;
+    white-space: normal;
   }
 
-  .ps__thumb img {
+  .ps__c--value b,
+  .ps__tot b {
+    font-weight: 500;
+  }
+
+  .ps__spk {
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width: 96px;
+    height: 34px;
   }
 
-  .ps__name {
-    font-size: 15px;
+  .ps__spk-base {
+    stroke: var(--ps-line, rgb(242 234 230 / 0.3));
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
   }
 
-  .ps__pct {
-    margin-inline-start: 4px;
-    opacity: 0.8;
+  .ps__act {
+    grid-column: 2 / 4;
   }
 
   .ps__buyback {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: 8px 14px;
     font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
     color: var(--ps-text, #f2eae6);
     border: 1px solid rgb(242 234 230 / 0.35);
-    border-radius: var(--ps-radius, 0);
+    border-radius: min(var(--ps-radius, 12px), 12px);
   }
 
   .ps__buyback:hover {
     color: var(--ps-bg, #4a253d);
     background: var(--ps-text, #f2eae6);
+  }
+
+  .ps__lbl {
+    grid-column: 1 / 3;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ps-muted, #c2aebc);
   }
 
   @media screen and (min-width: 750px) {
@@ -265,81 +335,63 @@
     .ps__sum > div:last-child {
       border-inline-end: 0;
     }
+  }
 
-    .ps__scroll {
-      overflow-x: auto;
+  /* Wide screens: one line per piece with a header and a Total row (the wireframe's 8 columns). */
+  @media screen and (min-width: 1100px) {
+    .ps__hl {
+      padding: 0 12px 4px;
     }
 
-    .ps__tbl thead {
-      display: table-header-group;
-    }
-
-    .ps__tbl th {
+    .ps__hr,
+    .ps__tot {
+      grid-template-columns: 60px minmax(150px, 2fr) minmax(96px, 0.8fr) minmax(72px, 0.7fr) minmax(104px, 1fr) minmax(128px, 1fr) 96px 160px;
+      gap: 16px;
+      align-items: center;
       padding: 14px 12px;
+    }
+
+    .ps__hr--head {
+      display: grid;
+      padding-block: 12px;
+      border-radius: 0;
+    }
+
+    .ps__hr--head span {
       font-size: 10px;
       font-weight: 500;
+      line-height: 1.35;
       letter-spacing: 0.14em;
-      text-align: end;
       text-transform: uppercase;
-      white-space: normal;
-      color: var(--ps-muted, #c2aebc);
-      border-block-end: 1px solid var(--ps-line, rgb(242 234 230 / 0.14));
-    }
-
-    .ps__row {
-      display: table-row;
-      padding: 0;
-    }
-
-    .ps__row td {
-      display: table-cell;
-      padding: 14px 12px;
-      text-align: end;
       white-space: nowrap;
-      border-block-end: 1px solid var(--ps-line, rgb(242 234 230 / 0.08));
+      color: var(--ps-muted, #c2aebc);
     }
 
-    .ps__row:last-child td {
-      border-block-end: 0;
+    .ps__th {
+      grid-row: auto;
     }
 
-    .ps__row td[data-label]::before {
-      display: none;
-    }
-
-    .ps__tbl th:first-child,
-    .ps__row td:first-child {
-      padding-inline-start: 24px;
-      text-align: start;
-    }
-
-    .ps__tbl th:last-child,
-    .ps__row td:last-child {
-      padding-inline-end: 24px;
-    }
-
-    .ps__piece,
-    .ps__action {
+    .ps__nm,
+    .ps__act {
       grid-column: auto;
     }
 
-    .ps__piece {
-      min-width: 190px;
-      white-space: normal;
+    .ps__act {
+      justify-self: end;
     }
 
-    .ps__thumb {
-      width: 48px;
-      height: 48px;
+    .ps__c::before {
+      display: none;
     }
 
-    .ps__pct {
-      display: block;
-      margin-inline-start: 0;
+    .ps__rows > .ps__hr:last-child {
+      border-block-end: 1px solid var(--ps-line, rgb(242 234 230 / 0.14));
     }
 
-    .ps__buyback {
-      padding: 8px 10px;
+    .ps__tot {
+      display: grid;
+      padding-block: 16px;
+      font-size: 14px;
     }
   }
 {% endstylesheet %}

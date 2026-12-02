@@ -22,8 +22,48 @@ const RANGES = [
   { key: 'ytd', days: 'ytd', min: 5 },
   { key: 'y1', days: 365, min: 8 },
   { key: 'y5', days: 1826, min: 20 },
+  { key: 'y10', days: 3653, min: 40 },
   { key: 'max', days: null, min: 12 },
 ];
+
+/**
+ * US market holidays (NYSE / COMEX closing days), when no new gold fix is set: New Year, Martin Luther King Jr. Day,
+ * Presidents' Day, Good Friday, Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving, Christmas.
+ * A holiday on a Saturday is observed on Friday, on a Sunday on Monday (New Year on a Saturday is not moved).
+ * `t` is midnight UTC of the day to check.
+ */
+function isUsMarketHoliday(t) {
+  const d = new Date(t);
+  const y = d.getUTCFullYear();
+  const day = (m, n) => Date.UTC(y, m, n);
+  // nth weekday (0 = Sunday) of a month; n = -1 for the last one
+  const nth = (m, weekday, n) => {
+    if (n > 0) {
+      const first = new Date(day(m, 1)).getUTCDay();
+      return day(m, 1 + ((weekday - first + 7) % 7) + (n - 1) * 7);
+    }
+    const lastDate = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const last = new Date(day(m, lastDate)).getUTCDay();
+    return day(m, lastDate - ((last - weekday + 7) % 7));
+  };
+  const observed = (fixed) => {
+    const w = new Date(fixed).getUTCDay();
+    return w === 6 ? fixed - DAY : w === 0 ? fixed + DAY : fixed;
+  };
+  // Easter Sunday (anonymous Gregorian algorithm); Good Friday is two days before
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31) - 1, date = ((h + l - 7 * m + 114) % 31) + 1;
+  const goodFriday = day(month, date) - 2 * DAY;
+  const newYear = day(0, 1);
+  const days = [
+    new Date(newYear).getUTCDay() === 0 ? newYear + DAY : newYear,
+    nth(0, 1, 3), nth(1, 1, 3), goodFriday, nth(4, 1, -1),
+    observed(day(5, 19)), observed(day(6, 4)), nth(8, 1, 1), nth(10, 4, 4), observed(day(11, 25)),
+  ];
+  return days.includes(t);
+}
 
 /** A round step for the axis (1, 2, 2.5, 5 x 10^n). */
 function niceStep(rough) {
@@ -197,7 +237,7 @@ class GoldChart extends HTMLElement {
     return this.#kinds[i] || 'close';
   }
 
-  /** "Next fix in 18h 56m": the next 10:00 in Lima on a weekday. */
+  /** "Next fix in 18h 56m": the next 10:00 in Lima on a weekday that is not a US market holiday. */
   #tickNextFix() {
     const el = this.querySelector('[data-next-fix]');
     if (!el) return;
@@ -205,7 +245,8 @@ class GoldChart extends HTMLElement {
     const base = new Date(now);
     let target = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), LIMA_FIX_UTC_HOUR, 0, 0);
     if (target <= now) target += DAY;
-    while ([0, 6].includes(new Date(target).getUTCDay())) target += DAY;
+    const midnight = (t) => t - (t % DAY);
+    while ([0, 6].includes(new Date(target).getUTCDay()) || isUsMarketHoliday(midnight(target))) target += DAY;
     const ms = target - now;
     const hours = Math.floor(ms / 3600000);
     const minutes = Math.floor((ms % 3600000) / 60000);
@@ -318,14 +359,17 @@ class GoldChart extends HTMLElement {
     const t1 = series[series.length - 1].t;
     const span = Math.max(1, t1 - t0);
 
+    // Short windows (up to about a month) hug the data, so a day's move is easy to see; longer ones round out
+    // to whole axis steps.
+    const tight = span / DAY <= 35;
     let lo = Math.min(...series.map((p) => p.price));
     let hi = Math.max(...series.map((p) => p.price));
-    const pad = (hi - lo || hi * 0.02) * 0.08;
+    const pad = (hi - lo || hi * 0.004) * (tight ? 0.18 : 0.08);
     lo -= pad;
     hi += pad;
     const step = niceStep((hi - lo) / 4);
-    const yMin = Math.floor(lo / step) * step;
-    const yMax = Math.ceil(hi / step) * step;
+    const yMin = tight ? lo : Math.floor(lo / step) * step;
+    const yMax = tight ? hi : Math.ceil(hi / step) * step;
 
     const x = (t) => 2 + ((t - t0) / span) * plotW;
     const y = (price) => top + (1 - (price - yMin) / (yMax - yMin)) * plotH;
@@ -336,7 +380,7 @@ class GoldChart extends HTMLElement {
 
     // grid and axis labels
     let grid = '';
-    for (let v = yMin; v <= yMax + step / 2; v += step) {
+    for (let v = Math.ceil(yMin / step - 1e-9) * step; v <= yMax + (tight ? 0 : step / 2); v += step) {
       const yy = y(v).toFixed(1);
       grid += `<line class="gc-grid" x1="2" x2="${width - axis - 2}" y1="${yy}" y2="${yy}"/>`;
       // an axis label the tag would cover is left out
@@ -362,6 +406,11 @@ class GoldChart extends HTMLElement {
     const coords = series.map((p) => `${x(p.t).toFixed(1)} ${y(p.price).toFixed(1)}`);
     const line = `M${coords.join(' L')}`;
     const area = `${line} L${x(t1).toFixed(1)} ${(top + plotH).toFixed(1)} L${x(t0).toFixed(1)} ${(top + plotH).toFixed(1)} Z`;
+
+    // one dot per daily fix on short windows
+    const dots = tight && series.length <= 40
+      ? series.map((p) => `<circle class="gc-point" cx="${x(p.t).toFixed(1)}" cy="${y(p.price).toFixed(1)}" r="2.75"/>`).join('')
+      : '';
 
     let dash = `<line class="gc-dash" x1="2" x2="${width - axis - 2}" y1="${ly.toFixed(1)}" y2="${ly.toFixed(1)}"/>`;
     if (!compact) {
@@ -389,7 +438,7 @@ class GoldChart extends HTMLElement {
       defs = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="gc-grad-top"/><stop offset="1" class="gc-grad-bottom"/></linearGradient></defs>`;
       areaStyle = ` style="fill:url(#${id})"`;
     }
-    svg.innerHTML = `${defs}${grid}<path class="gc-area" d="${area}"${areaStyle}/><path class="gc-line" d="${line}"/>${dash}${labels}` +
+    svg.innerHTML = `${defs}${grid}<path class="gc-area" d="${area}"${areaStyle}/><path class="gc-line" d="${line}"/>${dots}${dash}${labels}` +
       `<line class="gc-cursor" data-cursor y1="${top}" y2="${top + plotH}" hidden/><circle class="gc-dot" data-dot r="4.5" hidden/>`;
     plot.prepend(svg);
 

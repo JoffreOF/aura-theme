@@ -40,8 +40,12 @@
   if stone_entry and stone_entry.included.value != true and stone_entry.premium.value > 0
     assign stone_cents = stone_entry.premium.value | times: 100 | round
   endif
-  if stone_entry and shop.metafields.gold.markup_stones.value != blank
-    assign markup = shop.metafields.gold.markup_stones.value
+  # Rings use the stone markup too (decided 2026-12-01; the price job does the same for product type Rings).
+  assign product_type = product.type | strip | downcase
+  if shop.metafields.gold.markup_stones.value != blank
+    if stone_entry or product_type == 'rings' or product_type == 'ring'
+      assign markup = shop.metafields.gold.markup_stones.value
+    endif
   endif
 
   assign show = false

@@ -53,7 +53,7 @@
     assign g18_cents = gram_price | times: 100 | round
     assign g18_text = g18_cents | money_without_currency
 
-    assign keys = 'w1,m1,m6,ytd,y1,y5,max' | split: ','
+    assign keys = 'w1,m1,m6,ytd,y1,y5,y10,max' | split: ','
     capture strings_json
       echo '{"label":'
       echo 'blocks.gold_terminal.label' | t | json
@@ -119,7 +119,7 @@
         "terminal": true,
         "points": {{ points_json }},
         "defaultRange": {{ s.default_range | json }},
-        "ranges": ["w1", "m1", "m6", "ytd", "y1", "y5", "max"],
+        "ranges": ["w1", "m1", "m6", "ytd", "y1", "y5", "y10", "max"],
         "hideShort": {{ s.hide_short_ranges | json }},
         "symbol": "$",
         "weight": {{ s.example_weight | json }},
@@ -139,8 +139,9 @@
         {%- if s.pill_text != blank -%}<span class="gt__pill"><i></i>{{ s.pill_text }}</span>{%- endif -%}
         {%- if s.fix_note != blank -%}
           <span class="gt__note">{{ s.fix_note }}</span>
-        {%- else -%}
-          <span data-next-fix></span>
+        {%- endif -%}
+        {%- if s.show_countdown or s.fix_note == blank -%}
+          <span class="gt__next" data-next-fix></span>
         {%- endif -%}
       </div>
     </div>
@@ -463,6 +464,13 @@
     stroke-width: 2;
   }
 
+  /* One dot per daily fix on the short ranges (1W, 1M). */
+  .gold-terminal .gc-point {
+    fill: var(--gt-accent, #d9c29a);
+    stroke: var(--gt-bg, #4a253d);
+    stroke-width: 1.5;
+  }
+
   .gold-terminal .gc-surface {
     fill: transparent;
     cursor: crosshair;
@@ -546,7 +554,14 @@
       "type": "text",
       "id": "fix_note",
       "label": "Line next to the tag",
-      "info": "Shown instead of the \"Next fix in ...\" countdown. Empty: the countdown is shown."
+      "info": "E.g. Updated every day at 10:00 AM, except holidays."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Show \"Next fix in ...\" countdown",
+      "info": "Counts to the next 10:00 AM Lima on a weekday that is not a US market holiday.",
+      "default": true
     },
     {
       "type": "header",
@@ -563,6 +578,7 @@
         { "value": "ytd", "label": "YTD" },
         { "value": "y1", "label": "1Y" },
         { "value": "y5", "label": "5Y" },
+        { "value": "y10", "label": "10Y" },
         { "value": "max", "label": "Max" }
       ],
       "default": "y1"

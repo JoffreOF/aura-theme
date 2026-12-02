@@ -271,7 +271,7 @@
     "installments_box": {
       "label": "{{ count }} interest-free payments of {{ amount }}",
       "plain_html": "or <strong>{{ count }} interest-free payments of {{ amount }}</strong> with Mercado Pago",
-      "note": "All cards via Mercado Pago"
+      "note": "with Peruvian credit cards via Mercado Pago"
     },
     "price_note": {
       "updated": "Price updated daily at 10:00 AM PET with the gold price."
@@ -279,13 +279,13 @@
     "pricing_panel": {
       "heading": "What you're paying for",
       "how_we_price": "How we price",
-      "gold_value": "Gold value",
+      "gold_value": "gold value",
       "gold_detail": "{{ grams }} g × {{ price }} / g (18k)",
-      "craftsmanship": "Craftsmanship & setting",
+      "craftsmanship": "craftsmanship",
       "markup": "Our markup on gold: ×{{ markup }}",
       "portfolio_note_html": "<strong>Adds {{ amount }}</strong> in gold value to your portfolio. Gemstones are not included in the gold valuation.",
       "gold_detail_fine": "{{ grams }} g × {{ price }}/g",
-      "stone": "Stone",
+      "stone": "stone",
       "stone_included": "Included",
       "markup_added": "× {{ markup }} markup"
     },
@@ -299,9 +299,10 @@
       "diameter": "Diameter"
     },
     "gold_price_bar": {
-      "label": "Today's gold price",
-      "price": "18k · {{ price }} / g",
-      "note": "Updated daily at 10:00 AM PET"
+      "label": "18k gold",
+      "price": "{{ price }}/g",
+      "versus": "vs yesterday",
+      "note": "Your jewelry is an investment. Its value updates daily."
     },
     "gold_chart": {
       "label": "Gold spot price chart, US dollars per troy ounce",
@@ -313,6 +314,7 @@
       "long_ytd": "Year to date",
       "long_y1": "1 Year",
       "long_y5": "5 Years",
+      "long_y10": "10 Years",
       "long_max": "Max",
       "short_w1": "1W",
       "short_m1": "1M",
@@ -321,6 +323,7 @@
       "short_ytd": "YTD",
       "short_y1": "1Y",
       "short_y5": "5Y",
+      "short_y10": "10Y",
       "short_max": "Max",
       "past_w1": "past week",
       "past_m1": "past month",
@@ -329,6 +332,7 @@
       "past_ytd": "year to date",
       "past_y1": "past 1 year",
       "past_y5": "past 5 years",
+      "past_y10": "past 10 years",
       "past_max": "all time"
     },
     "portfolio_sample_table": {
@@ -342,7 +346,11 @@
       "you_paid": "You paid",
       "value_then": "Gold value then",
       "change": "Change",
-      "request_buyback": "Request buyback"
+      "request_buyback": "Request buyback",
+      "gold_18k": "18k gold",
+      "cost_basis": "Cost basis",
+      "since_purchase": "Since purchase",
+      "total": "Total"
     },
     "gold_terminal": {
       "label": "Gold price terminal, US dollars per troy ounce",
@@ -364,7 +372,7 @@
       "gold_value": "Gold value",
       "craftsmanship": "Craftsmanship",
       "weight": "for {{ grams }} g",
-      "fine_detail": "{{ grams }} g fine gold × {{ price }}/g"
+      "fine_detail": "{{ grams }} g of 18k gold × {{ price }}/g"
     },
     "installments": {
       "label": "or {{ count }} × {{ amount }} interest-free"
@@ -485,7 +493,7 @@
     "powered_by": "This shop will be powered by",
     "price": "Price",
     "price_compare_at": "Compare at price",
-    "price_from": "From {{ price }}",
+    "price_from": "from {{ price }}",
     "price_regular": "Regular price",
     "price_sale": "Sale price",
     "price_filter_html": "The highest price is {{ price }}",

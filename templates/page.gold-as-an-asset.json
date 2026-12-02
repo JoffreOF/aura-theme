@@ -242,7 +242,7 @@
           "settings": {
             "autoplay": true,
             "duration": 9,
-            "panel_height": 540,
+            "panel_height": 420,
             "corner_radius": 12,
             "pause_label": "Pause animation",
             "resume_label": "Resume animation",

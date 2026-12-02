@@ -34,15 +34,8 @@
       assign grams = whole | append: '.' | append: fraction
 
       comment
-        Fine gold line: 18k weight x 0.75 (two decimals) at the 24k gram price (18k price / 0.75).
+        Gold line (client 2026-12-01): the piece's 18k weight at the pure gold gram price (18k price / 0.75).
       endcomment
-      assign fine_scaled = weight | times: 75 | round
-      assign fine_fraction = fine_scaled | modulo: 100
-      assign fine_whole = fine_scaled | minus: fine_fraction | divided_by: 100
-      if fine_fraction < 10
-        assign fine_fraction = '0' | append: fine_fraction
-      endif
-      assign fine_grams = fine_whole | append: '.' | append: fine_fraction
       assign fine_price = gram_price | divided_by: 0.75 | times: 100 | round | money
     endif
   endif
@@ -81,7 +74,7 @@
       </span>
     </div>
     {%- if block.settings.show_fine_line -%}
-      <p class="gold-breakdown__detail">{{ 'blocks.gold_breakdown.fine_detail' | t: grams: fine_grams, price: fine_price }}</p>
+      <p class="gold-breakdown__detail">{{ 'blocks.gold_breakdown.fine_detail' | t: grams: grams, price: fine_price }}</p>
     {%- endif -%}
     <div class="gold-breakdown__row">
       <span class="gold-breakdown__label">
@@ -250,8 +243,8 @@
     {
       "type": "checkbox",
       "id": "show_fine_line",
-      "label": "Show the fine gold line under Gold value",
-      "info": "4.20 g fine gold x $128.62/g: pure gold in the piece at the pure gold price (same amount). Replaces \"for 5.6 g\" after the amount.",
+      "label": "Show the gold line under Gold value",
+      "info": "3.2 g of 18k gold x $117.45/g: the piece's 18k weight at the pure gold price. Replaces \"for 5.6 g\" after the amount.",
       "default": true
     },
     {
