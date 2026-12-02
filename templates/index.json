@@ -1068,7 +1068,7 @@
                 "text_01": {
                   "type": "text",
                   "settings": {
-                    "text": "<h2>Invest well, look better.</h2>",
+                    "text": "<h2>invest well, look better</h2>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
