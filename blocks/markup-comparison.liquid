@@ -69,14 +69,14 @@
       </div>
       <div class="mc__ch" data-chart>
         <div class="mc__col mc__col--a">
-          <div class="mc__tot" data-aura-total><b>{{ aura_total_text }}</b><span>{{ s.aura_total_note | replace: '{x}', aura_x }}</span></div>
+          <div class="mc__tot" data-aura-total><b>{{ aura_total_text }}</b><span>{{ s.aura_total_note | replace: '[x]', aura_x }}</span></div>
           <div class="mc__stack">
             <div class="mc__seg mc__seg--m" style="height: calc(var(--mc-h) * {{ h_aura }})"><span>{{ s.markup_word }} <b>{{ aura_markup_text }}</b></span></div>
             <div class="mc__seg mc__seg--g" style="height: calc(var(--mc-h) * {{ h_gold }})"><span>{{ s.gold_label }} <b>{{ gold_text }}</b></span></div>
           </div>
         </div>
         <div class="mc__col mc__col--c">
-          <div class="mc__tot" data-conv-total><b>{{ conv_total_text }}</b><span>{{ s.conv_total_note | replace: '{x}', conv_x }}</span></div>
+          <div class="mc__tot" data-conv-total><b>{{ conv_total_text }}</b><span>{{ s.conv_total_note | replace: '[x]', conv_x }}</span></div>
           <div class="mc__stack">
             <div class="mc__seg mc__seg--m" style="height: calc(var(--mc-h) * {{ h_conv }})"><span>{{ s.markup_word }} <b>{{ conv_markup_text }}</b></span></div>
             <div class="mc__seg mc__seg--g" style="height: calc(var(--mc-h) * {{ h_gold }})"><span>{{ s.gold_label }} <b>{{ gold_text }}</b></span></div>
@@ -583,14 +583,14 @@
       "type": "text",
       "id": "aura_total_note",
       "label": "Under Aura's total",
-      "info": "{x} becomes the markup, e.g. 1.75×.",
-      "default": "{x} the gold value"
+      "info": "[x] becomes the markup, e.g. 1.75×.",
+      "default": "[x] the gold value"
     },
     {
       "type": "text",
       "id": "conv_total_note",
       "label": "Under the conventional total",
-      "default": "{x} the gold value"
+      "default": "[x] the gold value"
     },
     {
       "type": "text",
