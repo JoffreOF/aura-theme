@@ -269,8 +269,8 @@
             "button_02": {
               "type": "button",
               "settings": {
-                "label": "our artisans",
-                "link": "#artisans",
+                "label": "our team",
+                "link": "#team",
                 "open_in_new_tab": false,
                 "style_class": "button-unstyled",
                 "custom_button_background": "{{ settings.color_palette.foreground }}",
@@ -500,33 +500,6 @@
     "about_materials": {
       "type": "section",
       "blocks": {
-        "text_10": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Artisans & materials</p>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "custom",
-            "font": "var(--font-body--family)",
-            "font_size": "0.75rem",
-            "font_size_mobile": "",
-            "weight": "",
-            "line_height": "normal",
-            "letter_spacing": "loose",
-            "case": "uppercase",
-            "wrap": "pretty",
-            "text_color": "{{ settings.color_palette.color9 }}",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        },
         "text_11": {
           "type": "text",
           "settings": {
@@ -665,7 +638,7 @@
                 "text_05": {
                   "type": "text",
                   "settings": {
-                    "text": "<h3>Solid 18k gold</h3>",
+                    "text": "<h3>solid 18k gold</h3>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
@@ -791,7 +764,7 @@
                 "text_07": {
                   "type": "text",
                   "settings": {
-                    "text": "<h3>Precious and semi-precious gemstones</h3>",
+                    "text": "<h3>precious and semi-precious gemstones</h3>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
@@ -885,7 +858,6 @@
         }
       },
       "block_order": [
-        "text_10",
         "text_11",
         "group_06"
       ],
@@ -950,7 +922,7 @@
             "text_12": {
               "type": "text",
               "settings": {
-                "text": "<p>Our artisans</p>",
+                "text": "<p>Our team</p>",
                 "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
@@ -1075,7 +1047,7 @@
         "media_gap_mobile": 24,
         "mobile_media_bleed": false,
         "background_color": "{{ settings.color_palette.color10 }}",
-        "anchor": "artisans",
+        "anchor": "team",
         "line_width": 1,
         "line_color": "{{ settings.color_palette.color7 }}",
         "padding-block-start": 88,
