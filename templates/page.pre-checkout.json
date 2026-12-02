@@ -17,12 +17,13 @@
         "text_color": "{{ settings.color_palette.color1 }}",
         "padding-block-start": 40,
         "padding-block-end": 80,
-        "title": "Your details",
+        "title": "your details",
         "show_steps": true,
         "alignment": "left",
         "type_preset": "custom",
         "font": "var(--font-heading--family)",
         "font_size": "3rem",
+        "font_size_mobile": "",
         "weight": "300",
         "line_height": "normal",
         "letter_spacing": "normal",
@@ -40,5 +41,7 @@
       }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
