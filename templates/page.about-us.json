@@ -1329,38 +1329,10 @@
             "group_07",
             "group_08"
           ]
-        },
-        "text_25": {
-          "type": "text",
-          "settings": {
-            "text": "<p><em>Together, they run every part of the business themselves.</em></p>",
-            "width": "100%",
-            "max_width": "normal",
-            "alignment": "center",
-            "type_preset": "custom",
-            "font": "var(--font-heading--family)",
-            "font_size": "1.75rem",
-            "font_size_mobile": "1.5rem",
-            "weight": "300",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "text_color": "{{ settings.color_palette.background }}",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 24,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
         }
       },
       "block_order": [
-        "group_09",
-        "text_25"
+        "group_09"
       ],
       "name": "Founders",
       "settings": {
