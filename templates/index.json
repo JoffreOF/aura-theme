@@ -3041,7 +3041,7 @@
                 "text_07": {
                   "type": "text",
                   "settings": {
-                    "text": "<h2>Your gold is always liquid.</h2>",
+                    "text": "<h2>your gold is always liquid</h2>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
