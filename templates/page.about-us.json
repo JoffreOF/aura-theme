@@ -250,7 +250,7 @@
             "button_01": {
               "type": "button",
               "settings": {
-                "label": "Our materials",
+                "label": "our materials",
                 "link": "#materials",
                 "open_in_new_tab": false,
                 "style_class": "button-unstyled",
@@ -269,7 +269,7 @@
             "button_02": {
               "type": "button",
               "settings": {
-                "label": "Our artisans",
+                "label": "our artisans",
                 "link": "#artisans",
                 "open_in_new_tab": false,
                 "style_class": "button-unstyled",
@@ -288,7 +288,7 @@
             "button_03": {
               "type": "button",
               "settings": {
-                "label": "Founders",
+                "label": "founders",
                 "link": "#founders",
                 "open_in_new_tab": false,
                 "style_class": "button-unstyled",
@@ -307,7 +307,7 @@
             "button_04": {
               "type": "button",
               "settings": {
-                "label": "Talk to us",
+                "label": "talk to us",
                 "link": "#talk",
                 "open_in_new_tab": false,
                 "style_class": "button-unstyled",
