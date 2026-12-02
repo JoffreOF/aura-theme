@@ -1044,7 +1044,7 @@
             "text_14": {
               "type": "text",
               "settings": {
-                "text": "<h2>Tell us what you have in mind</h2>",
+                "text": "<h2>tell us what you have in mind</h2>",
                 "width": "fit-content",
                 "max_width": "none",
                 "alignment": "left",
@@ -1071,7 +1071,7 @@
             "text_15": {
               "type": "text",
               "settings": {
-                "text": "<p>We'll write back to set up your design consultation.</p>",
+                "text": "<p>we'll write back to set up your design consultation.</p>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "left",
@@ -1107,13 +1107,13 @@
                 "stack_fields": true,
                 "show_phone": true,
                 "show_reference_upload": true,
-                "reference_label": "Have a reference in mind? Feel free to upload it",
+                "reference_label": "have a reference in mind? Feel free to upload it",
                 "reference_upload_url": "https://aura-gold-price.helloauracapital.workers.dev/references",
                 "phone_required": true,
-                "name_label": "Name",
-                "email_label": "Email",
-                "phone_label": "Phone",
-                "message_label": "Tell us about your piece",
+                "name_label": "name",
+                "email_label": "email",
+                "phone_label": "phone",
+                "message_label": "tell us about your piece",
                 "message_rows": 5,
                 "show_topic": false,
                 "topic_label": "What is it about?",
