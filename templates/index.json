@@ -2711,7 +2711,7 @@
                 "text_05": {
                   "type": "text",
                   "settings": {
-                    "text": "<h2>Marked to market, daily.</h2>",
+                    "text": "<h2>marked to market, daily</h2>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
