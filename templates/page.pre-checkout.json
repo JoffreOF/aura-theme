@@ -30,7 +30,7 @@
         "case": "none",
         "summary_background": "{{ settings.color_palette.color2 }}",
         "summary_text": "",
-        "input_background": "#ffffff",
+        "input_background": "rgba(0,0,0,0)",
         "input_text": "{{ settings.color_palette.color1 }}",
         "input_border": "{{ settings.color_palette.color7 }}",
         "button_background": "{{ settings.color_palette.background }}",
