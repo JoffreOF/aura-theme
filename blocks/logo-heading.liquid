@@ -1,0 +1,197 @@
+{%- doc -%}
+  A heading that starts with the logo instead of the brand name: "[logo] only works with solid 18k gold."
+  (Gold as an asset, client 2026-12-02). The logo sits on the text line and scales with the font size.
+  Empty logo: the store's light logo (Theme settings, Logo on dark backgrounds), or the regular logo.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign logo = s.logo
+  if logo == blank
+    if s.light_logo
+      assign logo = settings.logo_inverse | default: settings.logo
+    else
+      assign logo = settings.logo
+    endif
+  endif
+-%}
+
+<div
+  class="logo-heading spacing-style"
+  style="
+    {% render 'spacing-padding', settings: s %}
+    --lh-size: {{ s.font_size }}px;
+    --lh-size-mobile: {{ s.font_size_mobile }}px;
+    --lh-logo: {{ s.logo_height | divided_by: 100.0 }}em;
+    --lh-lift: {{ s.logo_lift | divided_by: 100.0 }}em;
+    --lh-align: {{ s.alignment }};
+    {% if s.text_color != blank %}--lh-color: {{ s.text_color }};{% endif %}
+  "
+  {{ block.shopify_attributes }}
+>
+  <{{ s.tag }} class="logo-heading__text">
+    {%- if logo != blank -%}
+      {{- logo | image_url: height: 240 | image_tag: class: 'logo-heading__logo', alt: shop.name, loading: 'lazy' -}}
+    {%- else -%}
+      {{- shop.name -}}
+    {%- endif -%}
+    {%- if s.text != blank %} <span>{{ s.text }}</span>{% endif -%}
+  </{{ s.tag }}>
+</div>
+
+{% stylesheet %}
+  .logo-heading {
+    width: 100%;
+    text-align: var(--lh-align, center);
+  }
+
+  .logo-heading__text {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: var(--lh-size-mobile, 40px);
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+    color: var(--lh-color, currentColor);
+  }
+
+  .logo-heading__logo {
+    display: inline-block;
+    width: auto;
+    height: var(--lh-logo, 0.8em);
+    margin-inline-end: 0.08em;
+    vertical-align: calc(var(--lh-lift, 0em) * -1);
+  }
+
+  @media screen and (min-width: 750px) {
+    .logo-heading__text {
+      font-size: var(--lh-size, 56px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Logo heading",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo",
+      "info": "Empty: the store logo from Theme settings."
+    },
+    {
+      "type": "checkbox",
+      "id": "light_logo",
+      "label": "Use the logo for dark backgrounds",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text after the logo",
+      "default": "only works with solid 18k gold."
+    },
+    {
+      "type": "select",
+      "id": "tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Text size",
+      "min": 20,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Text size on mobile",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo height",
+      "info": "Percent of the text size.",
+      "min": 40,
+      "max": 160,
+      "step": 5,
+      "unit": "%",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "logo_lift",
+      "label": "Move logo down",
+      "info": "Percent of the text size, to line the logo up with the letters.",
+      "min": -40,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Logo heading",
+      "category": "Text"
+    }
+  ]
+}
+{% endschema %}

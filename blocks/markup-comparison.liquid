@@ -1,0 +1,688 @@
+{%- doc -%}
+  Gold as an asset, "Same gold, a fraction of the markup." (client section 2026-12-02): text on the left, and on the
+  right two stacked bars for the same piece, Aura (gold value x gold.markup) next to a conventional jeweler
+  (gold value x the typed markup, 8 by default), with an arrow and the difference. The gold value is
+  weight x gold.price_18k_per_g, so the numbers follow the daily price. The bars grow when the block scrolls into view.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign gram = shop.metafields.gold.price_18k_per_g.value | times: 1.0
+  assign aura = shop.metafields.gold.markup.value | times: 1.0
+  if aura <= 1
+    assign aura = s.aura_markup | times: 1.0
+  endif
+  assign conventional = s.conventional_markup | times: 1.0
+  assign weight = s.weight | times: 1.0
+
+  assign show = false
+  if gram > 0 and weight > 0 and conventional > aura
+    assign show = true
+    assign gold = weight | times: gram
+    assign gold_text = gold | round | times: 100 | money_without_trailing_zeros
+    assign aura_markup_text = gold | times: aura | minus: gold | round | times: 100 | money_without_trailing_zeros
+    assign conv_markup_text = gold | times: conventional | minus: gold | round | times: 100 | money_without_trailing_zeros
+    assign aura_total_text = gold | times: aura | round | times: 100 | money_without_trailing_zeros
+    assign conv_total_text = gold | times: conventional | round | times: 100 | money_without_trailing_zeros
+    assign diff_text = conventional | minus: aura | times: gold | round | times: 100 | money_without_trailing_zeros
+    assign diff_percent = conventional | minus: aura | divided_by: aura | times: 100 | round
+    assign gram_text = gram | times: 100 | round | money
+
+    # bar heights as shares of the tallest bar (the conventional total)
+    assign h_gold = 1.0 | divided_by: conventional | round: 4
+    assign h_aura = aura | minus: 1 | divided_by: conventional | round: 4
+    assign h_conv = conventional | minus: 1 | divided_by: conventional | round: 4
+
+    assign aura_x = aura | round: 2 | append: '×'
+    assign conv_x = conventional | round: 1 | append: '×'
+    assign aura_x = aura_x | replace: '.0×', '×'
+    assign conv_x = conv_x | replace: '.0×', '×'
+  endif
+-%}
+
+<markup-compare
+  class="mc spacing-style"
+  style="
+    {% render 'spacing-padding', settings: s %}
+    --mc-h: {{ s.chart_height }}px;
+    {% if s.text_color != blank %}--mc-text: {{ s.text_color }};{% endif %}
+    {% if s.muted_color != blank %}--mc-muted: {{ s.muted_color }};{% endif %}
+    {% if s.plum_color != blank %}--mc-plum: {{ s.plum_color }};{% endif %}
+    {% if s.gold_color != blank %}--mc-gold: {{ s.gold_color }};{% endif %}
+    {% if s.background_color != blank %}--mc-bg: {{ s.background_color }};{% endif %}
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="mc__tx">
+    {%- if s.eyebrow != blank -%}<span class="mc__ov">{{ s.eyebrow }}</span>{%- endif -%}
+    {%- if s.heading != blank -%}<h2 class="mc__h">{{ s.heading }}</h2>{%- endif -%}
+    {%- if s.text != blank -%}<div class="mc__p">{{ s.text }}</div>{%- endif -%}
+  </div>
+
+  {%- if show -%}
+    <figure class="mc__fig">
+      <div class="mc__fh">
+        <span class="mc__ov">{{ s.modeled_label }}</span>
+        <span class="mc__chip"><b>{{ weight | round: 1 | replace: '.0', '' }} g</b> {{ s.piece_word }}</span>
+        <span class="mc__chip"><b>18k</b> {{ s.gold_word }}</span>
+        <span class="mc__chip mc__chip--gold">{{ s.today_label }} <b>{{ gram_text }}/g</b></span>
+      </div>
+      <div class="mc__ch" data-chart>
+        <div class="mc__col mc__col--a">
+          <div class="mc__tot" data-aura-total><b>{{ aura_total_text }}</b><span>{{ s.aura_total_note | replace: '[x]', aura_x }}</span></div>
+          <div class="mc__stack">
+            <div class="mc__seg mc__seg--m" style="height: calc(var(--mc-h) * {{ h_aura }})"><span>{{ s.markup_word }} <b>{{ aura_markup_text }}</b></span></div>
+            <div class="mc__seg mc__seg--g" style="height: calc(var(--mc-h) * {{ h_gold }})"><span>{{ s.gold_label }} <b>{{ gold_text }}</b></span></div>
+          </div>
+        </div>
+        <div class="mc__col mc__col--c">
+          <div class="mc__tot" data-conv-total><b>{{ conv_total_text }}</b><span>{{ s.conv_total_note | replace: '[x]', conv_x }}</span></div>
+          <div class="mc__stack">
+            <div class="mc__seg mc__seg--m" style="height: calc(var(--mc-h) * {{ h_conv }})"><span>{{ s.markup_word }} <b>{{ conv_markup_text }}</b></span></div>
+            <div class="mc__seg mc__seg--g" style="height: calc(var(--mc-h) * {{ h_gold }})"><span>{{ s.gold_label }} <b>{{ gold_text }}</b></span></div>
+          </div>
+        </div>
+        <svg class="mc__arr" aria-hidden="true" focusable="false">
+          <defs>
+            <marker id="mc-head-{{ block.id }}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="mc__hd" d="M0 0 L10 5 L0 10 z"></path>
+            </marker>
+          </defs>
+          <path data-arrow pathLength="1" marker-end="url(#mc-head-{{ block.id }})"></path>
+        </svg>
+        <div class="mc__dl" data-delta><b>+{{ diff_text }}</b><span>+{{ diff_percent }}% {{ s.same_gold_note }}</span></div>
+      </div>
+      <div class="mc__names">
+        <span>{{ s.aura_name }}<small>{{ s.aura_sub }}</small></span>
+        <span>{{ s.conv_name }}<small>{{ s.conv_sub }}</small></span>
+      </div>
+    </figure>
+  {%- elsif request.design_mode -%}
+    <p class="mc__empty">Comparison hidden: the shop needs gold.price_18k_per_g, and the conventional markup must be higher than Aura's.</p>
+  {%- endif -%}
+</markup-compare>
+
+<script>
+  // Draws the arrow from the top of Aura's bar to the conventional total and grows the bars once in view.
+  if (!customElements.get('markup-compare')) {
+    customElements.define(
+      'markup-compare',
+      class extends HTMLElement {
+        connectedCallback() {
+          const chart = this.querySelector('[data-chart]');
+          if (!chart) return;
+          this.arrow = () => {
+            const box = chart.getBoundingClientRect();
+            const a = this.querySelector('[data-aura-total]').getBoundingClientRect();
+            const c = this.querySelector('[data-conv-total]').getBoundingClientRect();
+            if (!box.width) return;
+            const sx = a.left + a.width / 2 - box.left;
+            const sy = a.top - box.top - 10;
+            const ex = c.left - box.left - 14;
+            const ey = c.top + c.height / 2 - box.top;
+            const svg = this.querySelector('.mc__arr');
+            svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+            this.querySelector('[data-arrow]').setAttribute('d', `M${sx} ${sy} L${sx} ${ey + 16} Q${sx} ${ey} ${sx + 16} ${ey} L${ex} ${ey}`);
+            const delta = this.querySelector('[data-delta]');
+            delta.style.left = `${(sx + ex) / 2 + 8}px`;
+            delta.style.top = `${ey - 4}px`;
+          };
+          requestAnimationFrame(this.arrow);
+          this.resize = new ResizeObserver(() => this.arrow());
+          this.resize.observe(chart);
+          document.fonts?.ready.then(this.arrow);
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || window.Shopify?.designMode) {
+            chart.classList.add('is-in');
+          } else {
+            this.seen = new IntersectionObserver(
+              (entries) => {
+                if (entries[0].isIntersecting) {
+                  chart.classList.add('is-in');
+                  this.seen.disconnect();
+                }
+              },
+              { threshold: 0.35 }
+            );
+            this.seen.observe(chart);
+          }
+        }
+        disconnectedCallback() {
+          this.resize?.disconnect();
+          this.seen?.disconnect();
+        }
+      }
+    );
+  }
+</script>
+
+{% stylesheet %}
+  markup-compare {
+    --mc-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+    width: 100%;
+    color: var(--mc-text, #3c2e23);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .mc__tx {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .mc__ov {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--mc-muted, #957a8c);
+  }
+
+  .mc__h {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: clamp(34px, 4vw, 54px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--mc-plum, #4a253d);
+  }
+
+  .mc__p p {
+    margin: 0 0 1em;
+    font-size: 15.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .mc__p p:last-child {
+    margin-bottom: 0;
+  }
+
+  .mc__p strong,
+  .mc__p b {
+    font-weight: 500;
+  }
+
+  .mc__fig {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .mc__fh {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgb(80 34 63 / 0.16);
+  }
+
+  .mc__fh .mc__ov {
+    margin-right: 4px;
+  }
+
+  .mc__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    border: 1px solid var(--mc-plum, #4a253d);
+    border-radius: 999px;
+  }
+
+  .mc__chip b {
+    font-weight: 500;
+    color: var(--mc-plum, #4a253d);
+  }
+
+  .mc__chip--gold {
+    border-color: var(--mc-gold, #c4a35a);
+  }
+
+  .mc__chip--gold b {
+    color: var(--mc-gold, #c4a35a);
+  }
+
+  .mc__ch {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(48px, 8vw, 120px);
+    align-items: end;
+    padding: 64px clamp(8px, 3vw, 40px) 0;
+    border-bottom: 1px solid var(--mc-plum, #4a253d);
+  }
+
+  .mc__col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .mc__tot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    opacity: 0;
+    transition: opacity 0.8s var(--mc-ease);
+  }
+
+  .mc__tot b,
+  .mc__dl b {
+    font-family: var(--font-heading--family);
+    font-size: clamp(24px, 2.4vw, 32px);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--mc-plum, #4a253d);
+  }
+
+  .mc__tot span {
+    font-size: 12px;
+    color: var(--mc-muted, #957a8c);
+  }
+
+  .mc__stack {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 150px);
+  }
+
+  .mc__seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.1;
+    text-align: center;
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+
+  .mc__seg span {
+    white-space: nowrap;
+  }
+
+  .mc__seg b {
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .mc__seg--m {
+    color: var(--mc-bg, #fffaf8);
+    background: var(--mc-plum, #4a253d);
+    border-bottom: 2px solid var(--mc-bg, #fffaf8);
+    border-radius: 12px 12px 0 0;
+  }
+
+  .mc__seg--g {
+    color: var(--mc-plum, #4a253d);
+    background: var(--mc-gold, #c4a35a);
+  }
+
+  .mc__col--a .mc__seg--g {
+    transition: transform 0.7s var(--mc-ease);
+  }
+
+  .mc__col--a .mc__seg--m {
+    transition: transform 0.9s var(--mc-ease) 0.7s;
+  }
+
+  .mc__col--c .mc__seg--g {
+    transition: transform 0.7s var(--mc-ease) 0.15s;
+  }
+
+  .mc__col--c .mc__seg--m {
+    transition: transform 2s var(--mc-ease) 0.9s;
+  }
+
+  .mc__col--a .mc__tot {
+    transition-delay: 1.5s;
+  }
+
+  .mc__col--c .mc__tot {
+    transition-delay: 2.8s;
+  }
+
+  .mc__ch.is-in .mc__seg {
+    transform: scaleY(1);
+  }
+
+  .mc__ch.is-in .mc__tot {
+    opacity: 1;
+  }
+
+  .mc__arr {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .mc__arr [data-arrow] {
+    fill: none;
+    stroke: var(--mc-plum, #4a253d);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.1s var(--mc-ease) 3.1s;
+  }
+
+  .mc__ch.is-in .mc__arr [data-arrow] {
+    stroke-dashoffset: 0;
+  }
+
+  .mc__hd {
+    fill: var(--mc-plum, #4a253d);
+    opacity: 0;
+    transition: opacity 0.3s 4.1s;
+  }
+
+  .mc__ch.is-in .mc__hd {
+    opacity: 1;
+  }
+
+  .mc__dl {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding-bottom: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -100%);
+    transition: opacity 0.8s var(--mc-ease) 3.8s;
+  }
+
+  .mc__ch.is-in .mc__dl {
+    opacity: 1;
+  }
+
+  .mc__dl b {
+    font-size: clamp(22px, 2.2vw, 30px);
+  }
+
+  .mc__dl span {
+    font-size: 12.5px;
+  }
+
+  .mc__names {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(48px, 8vw, 120px);
+    padding: 8px clamp(8px, 3vw, 40px) 0;
+  }
+
+  .mc__names span {
+    font-family: var(--font-heading--family);
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--mc-plum, #4a253d);
+  }
+
+  .mc__names small {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-body--family);
+    font-size: 12px;
+    color: var(--mc-muted, #957a8c);
+  }
+
+  .mc__empty {
+    font-size: 13px;
+  }
+
+  @media screen and (max-width: 899px) {
+    markup-compare {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    .mc__ch,
+    .mc__names {
+      gap: 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mc__seg,
+    .mc__tot,
+    .mc__dl,
+    .mc__hd,
+    .mc__arr [data-arrow] {
+      transition: none !important;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Markup comparison",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Aura's price (gold value x gold.markup) next to a conventional jeweler's for the same piece. Gold value = weight x today's 18k gram price."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The difference"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Same gold, a fraction of the markup."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Every piece of jewelry is priced in two parts: <strong>the gold inside it</strong>, and <strong>the markup on top</strong>, which covers design, craftsmanship and the jeweler's margin.</p><p>The gold is worth the same wherever you buy it. The markup is where prices differ: conventional jewelers usually charge <strong>8 to 10×</strong> the value of the gold. Aura charges <strong>1.75×</strong>, and shows it on every piece.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Chart"
+    },
+    {
+      "type": "range",
+      "id": "weight",
+      "label": "Piece weight",
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "unit": "g",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "conventional_markup",
+      "label": "Conventional markup",
+      "min": 2,
+      "max": 12,
+      "step": 0.5,
+      "unit": "×",
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "aura_markup",
+      "label": "Aura markup if gold.markup is missing",
+      "info": "A number like 1.75. Only used when the shop has no gold.markup.",
+      "default": "1.75"
+    },
+    {
+      "type": "range",
+      "id": "chart_height",
+      "label": "Tallest bar height",
+      "min": 200,
+      "max": 520,
+      "step": 10,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "text",
+      "id": "modeled_label",
+      "label": "Modeled on label",
+      "default": "Modeled on"
+    },
+    {
+      "type": "text",
+      "id": "piece_word",
+      "label": "Word after the weight",
+      "default": "piece"
+    },
+    {
+      "type": "text",
+      "id": "gold_word",
+      "label": "Word after 18k",
+      "default": "gold"
+    },
+    {
+      "type": "text",
+      "id": "today_label",
+      "label": "Gram price label",
+      "default": "18k gold today"
+    },
+    {
+      "type": "text",
+      "id": "markup_word",
+      "label": "Markup word",
+      "default": "Markup"
+    },
+    {
+      "type": "text",
+      "id": "gold_label",
+      "label": "Gold word in the bars",
+      "default": "Gold"
+    },
+    {
+      "type": "text",
+      "id": "aura_total_note",
+      "label": "Under Aura's total",
+      "info": "[x] becomes the markup, e.g. 1.75×.",
+      "default": "[x] the gold value"
+    },
+    {
+      "type": "text",
+      "id": "conv_total_note",
+      "label": "Under the conventional total",
+      "default": "[x] the gold value"
+    },
+    {
+      "type": "text",
+      "id": "same_gold_note",
+      "label": "After the percentage",
+      "default": "for the same gold"
+    },
+    {
+      "type": "text",
+      "id": "aura_name",
+      "label": "Left name",
+      "default": "Aura"
+    },
+    {
+      "type": "text",
+      "id": "aura_sub",
+      "label": "Left caption",
+      "default": "Disclosed markup"
+    },
+    {
+      "type": "text",
+      "id": "conv_name",
+      "label": "Right name",
+      "default": "Conventional"
+    },
+    {
+      "type": "text",
+      "id": "conv_sub",
+      "label": "Right caption",
+      "default": "Typical markup"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Small text"
+    },
+    {
+      "type": "color",
+      "id": "plum_color",
+      "label": "Headings, markup bars, arrow"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Gold bars"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "info": "Used for the thin line between the two parts of a bar."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Markup comparison",
+      "category": "Gold as an asset"
+    }
+  ]
+}
+{% endschema %}

@@ -349,6 +349,30 @@ export function sampleData(pieces = [], gramPrice = '104.57', today = limaDate(n
 
 const fmt = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => (key in values ? String(values[key]) : `{${key}}`));
 
+/** A round step for the price axis (1, 2, 2.5, 5 x 10^n). */
+function niceStep(rough) {
+  if (!(rough > 0)) return 1;
+  const pow = Math.pow(10, Math.floor(Math.log10(rough)));
+  const f = rough / pow;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * pow;
+}
+
+/** Axis label: "$1.2k", "$950". */
+const shortMoney = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(v % 1000 ? 1 : 0)}k` : `$${Math.round(v)}`);
+
+/** Gold weights with one decimal (client 2026-12-01): "5.6", "4.2". */
+const oneDecimal = (text) => Number(text).toFixed(1);
+
+/**
+ * Pieces numbered by purchase order (oldest = 1), the same numbers on the chart markers, the table and the piece page.
+ * Several pieces bought together keep the order of their ids.
+ */
+export function pieceNumbers(entries) {
+  const active = entries.filter((e) => e.status === 'active');
+  const sorted = [...active].sort((a, b) => a.addedAt.localeCompare(b.addedAt) || Number(a.id) - Number(b.id));
+  return new Map(sorted.map((e, i) => [String(e.id), i + 1]));
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -390,7 +414,7 @@ function init(root) {
 
   const today = limaDate(new Date().toISOString());
   const pieceId = new URLSearchParams(window.location.search).get('piece');
-  const pieceUrl = (id) => `${window.location.pathname}?piece=${encodeURIComponent(id)}`;
+  const pieceUrl = (id, number) => `${window.location.pathname}?piece=${encodeURIComponent(id)}${number ? `&n=${number}` : ''}`;
 
   async function load() {
     if (config.preview) return { ok: true, ...sampleData(config.sample, config.sampleGramPrice) };
@@ -406,7 +430,7 @@ function init(root) {
   }
 
   // ---- chart ----
-  function drawChart(view, series, { floor = 0, costLine = null } = {}) {
+  function drawChart(view, series, { floor = 0, costLine = null, numbers = null, focus = null } = {}) {
     const box = $('[data-chart]', view);
     const axis = $('[data-axis]', view);
     box.textContent = '';
@@ -449,6 +473,27 @@ function init(root) {
     const line = document.createElementNS(NS, 'path');
     line.setAttribute('d', geo.line); line.setAttribute('class', 'pf-chart__line');
     svg.append(area, line);
+    // Cost basis over time (dashed): it steps up with each purchase. Whole portfolio only; one piece has a flat line.
+    if (costLine === null && series.points.some((p) => p.cost)) {
+      const costPath = document.createElementNS(NS, 'path');
+      costPath.setAttribute('d', series.points.map((p, i) => `${i ? 'L' : 'M'}${geo.x(p.date).toFixed(3)} ${geo.y(p.cost).toFixed(3)}`).join(' '));
+      costPath.setAttribute('class', 'pf-chart__cost pf-chart__cost-line');
+      svg.append(costPath);
+    }
+    // A piece picked in the table: its own value from its purchase day, drawn over the portfolio line.
+    if (focus && focus.points.length) {
+      const fl = focus.points.map((p, i) => `${i ? 'L' : 'M'}${geo.x(p.date).toFixed(3)} ${geo.y(p.value).toFixed(3)}`).join(' ');
+      const fFirst = focus.points[0];
+      const fLast = focus.points[focus.points.length - 1];
+      const focusArea = document.createElementNS(NS, 'path');
+      focusArea.setAttribute('d', `${fl} L${geo.x(fLast.date).toFixed(3)} 100 L${geo.x(fFirst.date).toFixed(3)} 100 Z`);
+      focusArea.setAttribute('class', 'pf-chart__focus-area');
+      const focusLine = document.createElementNS(NS, 'path');
+      focusLine.setAttribute('d', fl);
+      focusLine.setAttribute('class', 'pf-chart__focus');
+      svg.append(focusArea, focusLine);
+      line.classList.add('is-dim');
+    }
     if (costLine !== null) {
       const cost = document.createElementNS(NS, 'line');
       const cy = geo.y(costLine / 100);
@@ -457,6 +502,24 @@ function init(root) {
       svg.append(cost);
     }
     box.append(svg);
+
+    // Price axis on the right, and the latest value in a tag at the end of the line (labels the tag would cover are left out).
+    const lastPoint = series.points[series.points.length - 1];
+    const tagAt = geo.y(lastPoint.value);
+    const yaxis = el('div', 'pf-yaxis');
+    yaxis.setAttribute('aria-hidden', 'true');
+    const step = niceStep((domain.max - domain.min) / 4);
+    for (let v = Math.ceil(domain.min / step - 1e-9) * step; v <= domain.max + 1e-9; v += step) {
+      const at = geo.y(v);
+      if (Math.abs(at - tagAt) < 7) continue;
+      const label = el('span', '', shortMoney(v));
+      label.style.top = `${at}%`;
+      yaxis.append(label);
+    }
+    const valueTag = el('span', 'pf-valuetag', `$${Math.round(lastPoint.value).toLocaleString('en-US')}`);
+    valueTag.style.top = `${tagAt}%`;
+    valueTag.setAttribute('aria-hidden', 'true');
+    box.append(yaxis, valueTag);
 
     // Read-out: slide a finger (or the mouse) anywhere over the chart; a line and a dot follow it, and a card says
     // what the portfolio was worth that day. Mouse: goes away when the pointer leaves. Touch: stays where the
@@ -526,8 +589,17 @@ function init(root) {
       const added = formatMoney(marker.entries.reduce((s, e) => s + BigInt(e.costBasisCents), 0n), locale);
       button.style.left = `${geo.x(marker.date)}%`;
       button.style.top = `${geo.y(marker.value)}%`;
+      const nums = numbers ? marker.entries.map((e) => numbers.get(String(e.id))).filter(Boolean).sort((a, b) => a - b) : [];
+      if (nums.length) {
+        button.classList.add('pf-marker--num');
+        button.textContent = nums.length === 1 ? String(nums[0]) : `${nums[0]}+`;
+      }
+      const drop = el('span', 'pf-drop');
+      drop.style.left = `${geo.x(marker.date)}%`;
+      drop.style.top = `${geo.y(marker.value)}%`;
+      box.append(drop);
       button.setAttribute('aria-label', `${formatDate(marker.date, locale)} · ${label} · ${fmt(t.goldAdded, { amount: added })}`);
-      if (!pieceId) button.href = pieceUrl(first.id);
+      if (!pieceId) button.href = pieceUrl(first.id, numbers?.get(String(first.id)));
       const showTip = () => {
         tip.textContent = '';
         const thumb = el('span', 'pf-tip__thumb');
@@ -601,50 +673,98 @@ function init(root) {
     const history = data.history || [];
     const active = data.entries.filter((e) => e.status === 'active');
     const firstPurchase = active.map((e) => limaDate(e.addedAt)).sort()[0];
-    bindRanges(view, (range) => {
+    const numbers = pieceNumbers(data.entries);
+    markedToMarket(data);
+
+    // Chart, with an optional piece picked in the table drawn over it ("Showing: ..." with a button to show all again).
+    let range = 'all';
+    let focusId = null;
+    const focusBox = $('[data-focus]', view);
+    const draw = () => {
       const series = firstPurchase && history.length ? buildSeries({ entries: data.entries, history, gramPrice: gram, start: rangeStart(range, today, firstPurchase), end: today }) : null;
-      drawChart(view, series);
+      const picked = focusId ? active.find((e) => String(e.id) === focusId) : null;
+      const focus = series && picked ? buildSeries({ entries: [picked], history, gramPrice: gram, start: series.from, end: today }) : null;
+      drawChart(view, series, { numbers, focus });
+      if (focusBox) {
+        focusBox.hidden = !picked;
+        const title = $('[data-focus-title]', focusBox);
+        if (title && picked) title.textContent = fmt(t.showing, { title: picked.title });
+      }
+      for (const row of $$('[data-entry]', view)) row.classList.toggle('is-on', row.dataset.entry === focusId);
+    };
+    const pick = (id) => {
+      focusId = focusId === id ? null : id;
+      draw();
+    };
+    $('[data-focus-clear]', view)?.addEventListener('click', () => pick(focusId));
+    bindRanges(view, (chosen) => {
+      range = chosen;
+      draw();
     }, firstPurchase);
 
-    // table of pieces
+    // table of pieces, laid out like the client's "My jewelry collection" (2026-12-01): photo with its number, piece,
+    // bought, 18k gold (1 decimal), cost basis, gold value today with the change, a small since-purchase line,
+    // Request buyback, and a Total row. Click a row (not its links) to show that piece on the chart.
     const body = $('[data-pieces]', view);
     body.textContent = '';
+    let gramsTotal = 0;
     for (const e of [...active].sort((a, b) => b.addedAt.localeCompare(a.addedAt))) {
+      const id = String(e.id);
+      const number = numbers.get(id);
       const value = entryValue(e, gram);
-      const change = value - BigInt(e.costBasisCents);
-      const row = el('tr', 'pf-row');
-      const piece = el('td', 'pf-cell pf-cell--piece');
-      piece.dataset.label = t.thPiece;
-      const thumb = el('span', 'pf-thumb');
+      const cost = BigInt(e.costBasisCents);
+      const change = value - cost;
+      gramsTotal += Number(e.weightG);
+      const row = el('div', 'pf-hr pf-it');
+      row.dataset.entry = id;
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.setAttribute('aria-label', fmt(t.showing, { title: e.title }));
+      const thumb = el('div', 'pf-th');
       const src = e.image && imageUrl(e.image, 160);
       if (src) {
         const img = document.createElement('img');
-        img.src = src; img.alt = ''; img.loading = 'lazy'; img.width = 64; img.height = 64;
+        img.src = src; img.alt = ''; img.loading = 'lazy'; img.width = 60; img.height = 60;
         thumb.append(img);
       }
-      const name = el('span', 'pf-piece-name');
-      name.append(el('span', 'pf-piece-title', e.title), el('small', '', [e.category, e.variant].filter(Boolean).join(' · ')));
-      piece.append(thumb, name);
-      const added = el('td', 'pf-cell');
-      added.dataset.label = t.thAdded;
-      added.append(el('span', '', formatDate(limaDate(e.addedAt), locale)), el('small', '', [t.purchased, e.orderName].filter(Boolean).join(' · ')));
-      const cells = [
-        [t.thWeight, `${formatGrams(e.weightG)} g`],
-        [t.thCost, formatMoney(BigInt(e.costBasisCents), locale)],
-        [t.thValue, formatMoney(value, locale), 'pf-cell--strong'],
-        [t.thChange, formatPercent(change, BigInt(e.costBasisCents)), change < 0n ? 'is-negative' : ''],
-      ].map(([label, text, extra]) => {
-        const td = el('td', `pf-cell ${extra || ''}`.trim(), text);
-        td.dataset.label = label;
-        return td;
+      thumb.append(el('span', 'pf-nb', String(number)));
+      const name = el('div', 'pf-nm');
+      const link = el('a', 'pf-nm__link', e.title);
+      link.href = pieceUrl(e.id, number);
+      name.append(link);
+      const sub = [e.category, e.variant].filter(Boolean).join(' · ');
+      if (sub) name.append(el('small', '', sub));
+      const cell = (label, text, extra) => {
+        const node = el('div', `pf-c ${extra || ''}`.trim(), text);
+        node.dataset.l = label;
+        return node;
+      };
+      const valueCell = cell(t.thValue, undefined, 'pf-c--value');
+      valueCell.append(el('b', '', formatMoney(value, locale)), el('small', change < 0n ? 'pf-chg is-negative' : 'pf-chg', `${formatSigned(change, locale)} · ${formatPercent(change, cost)}`));
+      const actions = el('div', 'pf-act');
+      const buyback = buybackLink(e);
+      buyback.className = 'pf-bb';
+      actions.append(buyback);
+      row.append(thumb, name, cell(t.thBought, formatDate(limaDate(e.addedAt), locale)), cell(t.thGold, `${oneDecimal(e.weightG)} g`), cell(t.thCost, formatMoney(cost, locale)), valueCell, sparkline(e, history, gram), actions);
+      row.addEventListener('click', (event) => {
+        if (!event.target.closest('a')) pick(id);
       });
-      const actions = el('td', 'pf-cell pf-cell--actions');
-      const open = el('a', 'pf-link', t.view);
-      open.href = pieceUrl(e.id);
-      actions.append(open, ' · ', buybackLink(e));
-      row.append(piece, added, ...cells, actions);
+      row.addEventListener('keydown', (event) => {
+        if (event.target === row && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          pick(id);
+        }
+      });
       body.append(row);
     }
+    const total = $('[data-total]', view);
+    if (total) {
+      total.textContent = '';
+      const valueTotal = el('span');
+      valueTotal.append(el('b', '', formatMoney(sums.value, locale)), el('small', sums.change < 0n ? 'pf-chg is-negative' : 'pf-chg', `${formatSigned(sums.change, locale)} · ${formatPercent(sums.change, sums.cost)}`));
+      total.append(el('span', 'pf-lbl', t.total), el('span'), el('span', '', `${gramsTotal.toFixed(1)} g`), el('span', '', formatMoney(sums.cost, locale)), valueTotal, el('span'), el('span'));
+    }
+    draw();
 
     // history tab: purchases and refunds, newest first
     const log = $('[data-history]', view);
@@ -672,6 +792,31 @@ function init(root) {
     }
     footnote(view, data);
     show('dashboard');
+  }
+
+  /** "Marked to market · Tue, Dec 1 · 10:00 AM": the day of the last gold fix, under the page title. */
+  function markedToMarket(data) {
+    const node = $('[data-mtm]');
+    if (!node || !t.markedToMarket) return;
+    const day = data.updatedAt ? limaDate(data.updatedAt) : today;
+    const text = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(dateMs(day)));
+    node.textContent = fmt(t.markedToMarket, { date: text });
+    node.hidden = false;
+  }
+
+  /** Since purchase: the piece's gold value from its purchase day to today (about 48 points), green up, red down. */
+  function sparkline(entry, history, gram) {
+    const from = limaDate(entry.addedAt);
+    const values = [priceOn(history, from), ...history.filter(([d]) => d > from && d < today).map(([, p]) => p), Number(gram)].filter((v) => v != null);
+    const every = Math.max(1, Math.floor(values.length / 48));
+    const kept = values.filter((_, i) => i % every === 0 || i === values.length - 1);
+    const lo = Math.min(...kept);
+    const span = Math.max(...kept) - lo || 1;
+    const y = (v) => (30 - ((v - lo) / span) * 26).toFixed(1);
+    const points = kept.map((v, i) => `${((i / Math.max(kept.length - 1, 1)) * 96).toFixed(1)},${y(v)}`).join(' ');
+    const box = el('span', `pf-spk ${kept[kept.length - 1] >= kept[0] ? 'is-up' : 'is-down'}`);
+    box.innerHTML = `<svg viewBox="0 0 96 34" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="0" x2="96" y1="${y(kept[0])}" y2="${y(kept[0])}" class="pf-spk__base"/><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+    return box;
   }
 
   function buybackLink(entry) {
@@ -709,7 +854,10 @@ function init(root) {
       img.src = src; img.alt = entry.title; img.width = 400; img.height = 400;
       photo.append(img);
     }
-    $('[data-piece-title]', view).textContent = entry.title;
+    const titleNode = $('[data-piece-title]', view);
+    titleNode.textContent = entry.title;
+    const number = Number(new URLSearchParams(window.location.search).get('n')) || (config.preview ? pieceNumbers(data.entries).get(String(entry.id)) : null);
+    if (number) titleNode.prepend(el('span', 'pf-nb pf-nb--title', String(number)));
     $('[data-piece-meta]', view).textContent = [entry.category, entry.variant].filter(Boolean).join(' · ');
     $('[data-piece-value]', view).textContent = formatMoney(value, locale);
     const change = value - cost;
@@ -744,7 +892,7 @@ function init(root) {
         // The line starts at what was paid in gold, not at an approximate price for that day.
         series.points[0] = { ...series.points[0], value: Number(cost) / 100 };
       }
-      drawChart(view, series, { costLine: Number(cost) });
+      drawChart(view, series, { costLine: Number(cost), numbers: number ? new Map([[String(entry.id), number]]) : null });
     }, entry.status === 'active' ? date : null);
     footnote(view, data);
     show('piece');

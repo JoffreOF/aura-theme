@@ -158,6 +158,11 @@
             "rowCost": {{ 'portfolio.row_cost' | t | json }},
             "rowPriceNow": {{ 'portfolio.row_price_now' | t | json }},
             "rowValue": {{ 'portfolio.row_value' | t | json }},
+            "markedToMarket": {{ 'portfolio.marked_to_market' | t | json }},
+            "showing": {{ 'portfolio.showing' | t | json }},
+            "thBought": {{ 'portfolio.th_bought' | t | json }},
+            "thGold": {{ 'portfolio.th_gold' | t | json }},
+            "total": {{ 'portfolio.total' | t | json }},
             "costLegend": {{ 'portfolio.cost_legend' | t | json }},
             "buybackSubject": {{ 'portfolio.buyback_subject' | t | json }},
             "buybackBody": {{ 'portfolio.buyback_body' | t | json }}
@@ -173,6 +178,7 @@
           <h1 class="{{ title_class }}"{% if title_style != blank %} style="{{ title_style }}"{% endif %}>
             {%- if section.settings.title != blank -%}{{ section.settings.title }}{%- else -%}{{ 'portfolio.title' | t }}{%- endif -%}
           </h1>
+          <p class="pf-mtm" data-mtm hidden></p>
         </div>
         {%- if customer -%}
           <nav class="pf-links" aria-label="{{ 'portfolio.title' | t }}">
@@ -198,7 +204,7 @@
             <div class="pf-dark__sym">
               <b>{{ 'portfolio.block_label' | t }}</b><span>{{ 'portfolio.block_sub' | t }}</span>
             </div>
-            <div class="pf-dark__sym"><span>{{ 'portfolio.block_updated' | t }}</span></div>
+            <div class="pf-dark__sym">{%- render 'portfolio-ranges' -%}</div>
           </div>
           <dl class="pf-sum">
             <div>
@@ -218,13 +224,19 @@
             </div>
           </dl>
           <div class="pf-panel">
-            <div class="pf-panel__head">
-              <h2 class="pf-panel__title">{{ 'portfolio.chart_title' | t }}</h2>
-              {%- render 'portfolio-ranges' -%}
+            <div class="pf-key">
+              <p class="pf-key__items">
+                <span><i class="pf-key__gold" aria-hidden="true"></i>{{ 'portfolio.legend_value' | t }}</span>
+                <span><i class="pf-key__cost" aria-hidden="true"></i>{{ 'portfolio.legend_cost' | t }}</span>
+                <span><i class="pf-key__pt" aria-hidden="true">1</i>{{ 'portfolio.legend_purchase' | t }}</span>
+              </p>
+              <p class="pf-focus" data-focus hidden>
+                <span data-focus-title></span>
+                <button type="button" data-focus-clear aria-label="{{ 'portfolio.show_all' | t | escape }}">×</button>
+              </p>
             </div>
             <div class="pf-chart" data-chart></div>
             <div class="pf-axis" data-axis aria-hidden="true"></div>
-            <p class="pf-legend"><span class="pf-legend__dot" aria-hidden="true"></span>{{ 'portfolio.chart_legend' | t }}</p>
           </div>
         </section>
 
@@ -237,20 +249,20 @@
         </div>
 
         <div data-panel="pieces">
-          <table class="pf-table">
-            <thead>
-              <tr>
-                <th scope="col">{{ 'portfolio.th_piece' | t }}</th>
-                <th scope="col">{{ 'portfolio.th_added' | t }}</th>
-                <th scope="col">{{ 'portfolio.th_weight' | t }}</th>
-                <th scope="col">{{ 'portfolio.th_cost' | t }}</th>
-                <th scope="col">{{ 'portfolio.th_value' | t }}</th>
-                <th scope="col">{{ 'portfolio.th_change' | t }}</th>
-                <th scope="col"><span class="visually-hidden">{{ 'portfolio.view' | t }}</span></th>
-              </tr>
-            </thead>
-            <tbody data-pieces></tbody>
-          </table>
+          <div class="pf-hl">
+            <div class="pf-hr pf-hr--head" aria-hidden="true">
+              <span></span>
+              <span>{{ 'portfolio.th_piece' | t }}</span>
+              <span>{{ 'portfolio.th_bought' | t }}</span>
+              <span>{{ 'portfolio.th_gold' | t }}</span>
+              <span>{{ 'portfolio.th_cost' | t }}</span>
+              <span>{{ 'portfolio.th_value' | t }}</span>
+              <span>{{ 'portfolio.th_since' | t }}</span>
+              <span></span>
+            </div>
+            <div class="pf-rows" data-pieces></div>
+            <div class="pf-tot" data-total></div>
+          </div>
         </div>
         <div data-panel="history" hidden>
           <ul class="pf-log" data-history></ul>
@@ -258,8 +270,11 @@
         </section>
 
         <div class="pf-footnotes">
-          <p>{{ 'portfolio.footnote_values' | t }}</p>
-          <p data-source></p>
+          {%- liquid
+            assign formula_url = section.settings.formula_link | default: '/#price'
+            assign terms_url = section.settings.buyback_terms_link | default: '/policies/terms-of-service'
+          -%}
+          <p>{{ 'portfolio.footnote_html' | t: formula_url: formula_url, terms_url: terms_url }}</p>
           <p class="pf-disclaimer">{{ 'portfolio.disclaimer' | t }}</p>
         </div>
       </div>
@@ -1297,6 +1312,446 @@
     border-radius: 12px;
   }
 
+  /* ---- client reference 2026-12-01: marked to market, chart key, price axis, numbered purchases, table ---- */
+  .pf-mtm {
+    margin: 8px 0 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .pf-mtm[hidden],
+  .pf-focus[hidden] {
+    display: none;
+  }
+
+  .pf-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    margin-block-end: 16px;
+  }
+
+  .pf-key__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--pf-dark-muted, #c2aebc);
+  }
+
+  .pf-key__items span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pf-key__gold {
+    width: 12px;
+    height: 12px;
+    background: var(--pf-gold);
+    border-radius: 3px;
+  }
+
+  .pf-key__cost {
+    width: 16px;
+    border-top: 1.5px dashed var(--pf-dark-muted, #c2aebc);
+  }
+
+  .pf-key__pt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--pf-dark-text, #f2eae6);
+    background: var(--pf-dark-bg, #4a253d);
+    border: 1px solid var(--pf-gold);
+    border-radius: 50%;
+  }
+
+  .pf-focus {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 4px 6px 4px 12px;
+    font-size: 12px;
+    color: var(--pf-dark-bg, #4a253d);
+    background: var(--pf-gold);
+    border-radius: 999px;
+  }
+
+  .pf-focus button {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    color: inherit;
+    background: rgb(255 255 255 / 0.45);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  /* room on the right for the price axis and the value tag */
+  .pf-dark .pf-chart,
+  .pf-dark .pf-axis {
+    margin-inline-end: 72px;
+  }
+
+  .pf-dark .pf-chart {
+    height: 20rem;
+  }
+
+  .pf-yaxis span {
+    position: absolute;
+    left: calc(100% + 12px);
+    transform: translateY(-50%);
+    font-size: 11px;
+    white-space: nowrap;
+    color: var(--pf-dark-muted, #c2aebc);
+    pointer-events: none;
+  }
+
+  .pf-valuetag {
+    position: absolute;
+    left: calc(100% + 4px);
+    z-index: 1;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--pf-dark-bg, #4a253d);
+    background: var(--pf-gold);
+    border-radius: 999px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .pf-chart__cost-line {
+    fill: none;
+    stroke: rgb(207 195 209 / 0.8);
+    stroke-width: 1.2;
+  }
+
+  .pf-chart__line.is-dim {
+    opacity: 0.45;
+  }
+
+  .pf-chart__focus {
+    fill: none;
+    stroke: #e9d6ae;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pf-chart__focus-area {
+    fill: #e9d6ae;
+    opacity: 0.18;
+  }
+
+  .pf-drop {
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    border-inline-start: 1px dashed rgb(243 234 229 / 0.18);
+    pointer-events: none;
+  }
+
+  .pf-marker--num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    color: #f3eae5;
+    background: var(--pf-dark-bg, #4a253d);
+    border: 1.5px solid var(--pf-gold);
+  }
+
+  /* table: same layout as the homepage sample table */
+  .pf-hl {
+    padding: 8px 12px 4px;
+    font-size: 14px;
+  }
+
+  .pf-hr {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 16px;
+    align-items: start;
+    padding: 16px 8px;
+    border-block-end: 1px solid var(--pf-border);
+    border-radius: 12px;
+    transition: background 0.3s;
+  }
+
+  .pf-rows > .pf-hr:last-child {
+    border-block-end: 0;
+  }
+
+  .pf-it {
+    cursor: pointer;
+  }
+
+  .pf-it:hover {
+    background: rgb(242 234 230 / 0.04);
+  }
+
+  .pf-it.is-on {
+    background: rgb(242 234 230 / 0.09);
+  }
+
+  .pf-hr--head,
+  .pf-tot {
+    display: none;
+  }
+
+  .pf-th {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-row: span 4;
+    width: 60px;
+    height: 60px;
+    overflow: hidden;
+    background: #fffaf8;
+    border-radius: 12px;
+  }
+
+  .pf-th img {
+    width: 86%;
+    height: 86%;
+    object-fit: contain;
+  }
+
+  .pf-nb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    color: var(--pf-dark-text, #f2eae6);
+    background: var(--pf-dark-bg, #4a253d);
+    border-radius: 50%;
+  }
+
+  .pf-th .pf-nb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+  }
+
+  .pf-nb--title {
+    width: 26px;
+    height: 26px;
+    margin-inline-end: 10px;
+    font-family: var(--font-body--family);
+    font-size: 13px;
+    vertical-align: middle;
+    color: #f3eae5;
+    background: var(--pf-dark-bg, #4a253d);
+    border: 1.5px solid var(--pf-gold, #d9c29a);
+  }
+
+  .pf-nm {
+    grid-column: 2 / 4;
+  }
+
+  .pf-nm__link {
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+    text-transform: lowercase;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .pf-nm__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pf-nm small,
+  .pf-c small,
+  .pf-tot small {
+    display: block;
+    margin-block-start: 2px;
+    font-size: 11px;
+    white-space: normal;
+    color: var(--pf-dark-muted, #c2aebc);
+  }
+
+  .pf-c {
+    white-space: nowrap;
+  }
+
+  .pf-c::before {
+    content: attr(data-l);
+    display: block;
+    margin-block-end: 3px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pf-dark-muted, #c2aebc);
+  }
+
+  .pf-c--value b,
+  .pf-tot b {
+    font-weight: 500;
+  }
+
+  .pf-dark .pf-chg {
+    color: var(--pf-up);
+  }
+
+  .pf-dark .pf-chg.is-negative {
+    color: var(--pf-down);
+  }
+
+  .pf-spk {
+    display: block;
+    width: 96px;
+    height: 34px;
+    color: var(--pf-up);
+  }
+
+  .pf-spk.is-down {
+    color: var(--pf-down);
+  }
+
+  .pf-spk svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pf-spk__base {
+    stroke: rgb(242 234 230 / 0.3);
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pf-act {
+    grid-column: 2 / 4;
+  }
+
+  .pf-bb {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--pf-dark-text, #f2eae6);
+    border: 1px solid rgb(242 234 230 / 0.35);
+    border-radius: 12px;
+  }
+
+  .pf-bb:hover {
+    color: var(--pf-dark-bg, #4a253d);
+    background: var(--pf-dark-text, #f2eae6);
+  }
+
+  .pf-lbl {
+    grid-column: 1 / 3;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pf-dark-muted, #c2aebc);
+  }
+
+  @media screen and (max-width: 749px) {
+    .pf-dark .pf-chart,
+    .pf-dark .pf-axis {
+      margin-inline-end: 58px;
+    }
+
+    .pf-dark .pf-chart {
+      height: 16rem;
+    }
+  }
+
+  @media screen and (min-width: 1100px) {
+    .pf-hl {
+      padding: 0 12px 4px;
+    }
+
+    .pf-hr,
+    .pf-tot {
+      grid-template-columns: 60px minmax(150px, 2fr) minmax(96px, 0.8fr) minmax(72px, 0.7fr) minmax(104px, 1fr) minmax(128px, 1fr) 96px 160px;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 12px;
+    }
+
+    .pf-hr--head {
+      display: grid;
+      padding-block: 12px;
+      border-radius: 0;
+    }
+
+    .pf-hr--head span {
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--pf-dark-muted, #c2aebc);
+    }
+
+    .pf-th {
+      grid-row: auto;
+    }
+
+    .pf-nm,
+    .pf-act {
+      grid-column: auto;
+    }
+
+    .pf-act {
+      justify-self: end;
+    }
+
+    .pf-c::before {
+      display: none;
+    }
+
+    .pf-rows > .pf-hr:last-child {
+      border-block-end: 1px solid var(--pf-border);
+    }
+
+    .pf-tot {
+      display: grid;
+      padding-block: 16px;
+    }
+  }
+
   .pf-disclaimer {
     max-width: 70ch;
   }
@@ -2127,6 +2582,22 @@
     {
       "type": "header",
       "content": "Connection"
+    },
+    {
+      "type": "header",
+      "content": "Footnote links"
+    },
+    {
+      "type": "url",
+      "id": "formula_link",
+      "label": "Pricing formula link",
+      "info": "Empty: the homepage formula (/#price)."
+    },
+    {
+      "type": "url",
+      "id": "buyback_terms_link",
+      "label": "Buyback Terms & Conditions link",
+      "info": "Empty: the store terms of service."
     },
     {
       "type": "text",

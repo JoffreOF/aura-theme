@@ -71,33 +71,10 @@
   -%}
 
   {%- if show_installments -%}
-    {%- if is_drawer -%}
-      <p class="cart-aura__installments-line">
-        <span class="cart-aura__icon" aria-hidden="true">
-          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-            <rect x="2.5" y="4.5" width="15" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M2.5 8h15" stroke="currentColor" stroke-width="1.2"/>
-          </svg>
-        </span>
-        <span>{{ 'cart_aura.installments_html' | t: count: payments, amount: installment_amount }}</span>
-      </p>
-    {%- else -%}
-      <div
-        class="cart-aura__installments-box"
-        style="background: {{ settings.cart_installments_background }}; border-color: {{ settings.cart_installments_border }}; color: {{ settings.cart_installments_text }}; --cart-aura-box-radius: {{ settings.cart_box_radius | default: 12 }}px;"
-      >
-        <span class="cart-aura__icon" aria-hidden="true">
-          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-            <rect x="2.5" y="4.5" width="15" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M2.5 8h15" stroke="currentColor" stroke-width="1.2"/>
-          </svg>
-        </span>
-        <span class="cart-aura__installments-text">
-          <span>{{ 'cart_aura.installments_box' | t: count: payments, amount: installment_amount }}</span>
-          <small>{{ 'cart_aura.installments_note' | t }}</small>
-        </span>
-      </div>
-    {%- endif -%}
+    {%- comment -%} Same plain line as the product cards (client 2026-12-02), on the bag page, the side bag and pre-checkout. {%- endcomment -%}
+    <p class="cart-aura__installments-plain">
+      {{- 'blocks.installments_box.plain_html' | t: count: payments, amount: installment_amount -}}
+    </p>
   {%- endif -%}
 
   {%- if portfolio_ok -%}
@@ -183,6 +160,16 @@
   .cart-aura__icon svg {
     width: 100%;
     height: 100%;
+  }
+
+  .cart-aura__installments-plain {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .cart-aura__installments-plain strong {
+    font-weight: 600;
   }
 
   .cart-aura__installments-line {
