@@ -2237,7 +2237,7 @@
             "text_02": {
               "type": "text",
               "settings": {
-                "text": "<h2>Every design is listed with its exact gold weight.</h2>",
+                "text": "<h2>every design is listed with its exact gold weight.</h2>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "left",
@@ -2423,7 +2423,7 @@
                 "text_eJWHkt": {
                   "type": "text",
                   "settings": {
-                    "text": "<h2>Price it yourself!</h2>",
+                    "text": "<h2>price it yourself!</h2>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",

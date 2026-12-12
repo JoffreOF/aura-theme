@@ -616,7 +616,7 @@
                 "flip_gold": {
                   "type": "flip-card",
                   "settings": {
-                    "ratio": "square",
+                    "ratio": "landscape",
                     "title": "solid 18k gold",
                     "show_front_title": true,
                     "hint": "Hover to read",
@@ -684,7 +684,7 @@
                 "flip_stones": {
                   "type": "flip-card",
                   "settings": {
-                    "ratio": "square",
+                    "ratio": "landscape",
                     "title": "precious and semi-precious gemstones",
                     "show_front_title": true,
                     "hint": "Hover to read",
