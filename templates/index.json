@@ -2063,7 +2063,7 @@
                 "label": "XAU/USD",
                 "sublabel": "US$ / troy oz",
                 "pill_text": "Daily fix · 10:00 AM",
-                "fix_note": "Updated every day at 10:00 AM, except holidays",
+                "fix_note": "",
                 "show_countdown": true,
                 "default_range": "y1",
                 "hide_short_ranges": true,

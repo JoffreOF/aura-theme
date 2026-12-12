@@ -37,6 +37,39 @@
     assign show_currencies = true
   endif
 
+  # Currency-only list (Theme settings > Aura currency selector): one row per currency instead of one per country.
+  # Each currency is represented by the visitor's current country when it uses that currency, otherwise by the
+  # country whose code starts like the currency (PEN -> PE, USD -> US), otherwise the first country with it.
+  assign currency_only = false
+  assign chosen_countries = ','
+  if settings.localization_currency_only and settings.localization_currencies != blank
+    assign currency_only = true
+    assign show_country_filter = false
+    assign show_popular_countries = false
+    assign other_countries = localization.available_countries
+    assign wanted_currencies = settings.localization_currencies | upcase | remove: ' ' | split: ','
+    for code in wanted_currencies
+      assign pick = ''
+      assign guess = code | slice: 0, 2
+      for country in localization.available_countries
+        if country.currency.iso_code == code
+          if pick == ''
+            assign pick = country.iso_code
+          endif
+          if country.iso_code == guess
+            assign pick = country.iso_code
+          endif
+        endif
+      endfor
+      if localization.country.currency.iso_code == code
+        assign pick = localization.country.iso_code
+      endif
+      if pick != ''
+        assign chosen_countries = chosen_countries | append: pick | append: ','
+      endif
+    endfor
+  endif
+
   assign aliases_us = 'us,usa,america,united states of america'
   assign aliases_uk = 'uk,gb,great britain'
 %}
@@ -189,6 +222,12 @@
             </span>
             {%- for country in other_countries -%}
               {% liquid
+                if currency_only
+                  assign country_key = ',' | append: country.iso_code | append: ','
+                  unless chosen_countries contains country_key
+                    continue
+                  endunless
+                endif
                 assign aliases = ''
                 case country.iso_code
                   when 'US'
@@ -207,7 +246,7 @@
                   data-aliases="{{ aliases }}"
                 {% endif %}
                 id="{{ country.name }}"
-                aria-label="{{ country.name }}"
+                aria-label="{% if currency_only %}{{ country.currency.iso_code }} {{ country.currency.symbol }}{% else %}{{ country.name }}{% endif %}"
                 role="option"
                 tabindex="-1"
                 ref="countryListItems[]"
@@ -216,10 +255,14 @@
                 <span class="svg-wrapper icon-checkmark">
                   {{- 'icon-checkmark.svg' | inline_asset_content -}}
                 </span>
-                <span class="country">{{- country.name }}</span>
+                {%- if currency_only -%}
+                  <span class="country">{{- country.currency.iso_code }} {{ country.currency.symbol -}}</span>
+                {%- else -%}
+                  <span class="country">{{- country.name }}</span>
+                {%- endif -%}
                 <span
                   class="localization-form__currency"
-                  {% unless show_currencies %}
+                  {% unless show_currencies and currency_only == false %}
                     hidden
                   {% endunless %}
                 >

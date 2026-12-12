@@ -152,6 +152,12 @@
 ></script>
 
 {% stylesheet %}
+  /* Signed-in avatar (the initial in a circle, drawn by Shopify's shopify-account component): brand colours. */
+  shopify-account {
+    --shopify-account-signed-in-avatar-color-background: #4a253d;
+    --shopify-account-signed-in-avatar-color-text: #f2eae6;
+  }
+
   .account-button {
     /* Remove the background color from the color scheme, we want to inherit the color of the header */
     background: transparent;
