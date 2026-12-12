@@ -8,6 +8,7 @@
   @param {number} [grid_columns_count_collection_images] - Number of grid columns when `menu_content_type` is 'collection_images'.
   @param {string} [menu_content_type] - Type of content: 'featured_products', 'featured_collections', 'collection_images', or 'text'.
   @param {number} [content_aspect_ratio] - Aspect ratio for content images.
+  @param {string} [collection_image_ratio] - Shape of the collection images ('16 / 9', '1 / 1', '4 / 5' or 'auto').
   @param {number} [image_border_radius] - Border radius for content images.
   @param {object} [section] - The section object.
 
@@ -74,7 +75,7 @@
 <ul
   data-menu-list-id="{{ id }}"
   class="mega-menu__list list-unstyled"
-  style="--menu-image-border-radius: {{ image_border_radius }}px;"
+  style="--menu-image-border-radius: {{ image_border_radius }}px;{% if collection_image_ratio != blank %} --menu-collection-image-ratio: {{ collection_image_ratio }};{% endif %}"
 >
   {% for link in parent_link.links %}
     {% liquid

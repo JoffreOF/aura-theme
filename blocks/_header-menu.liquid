@@ -160,7 +160,8 @@
                       grid_columns_count_collection_images: 8,
                       menu_content_type: menu_content_type,
                       content_aspect_ratio: ratio,
-                      image_border_radius: image_border_radius
+                      image_border_radius: image_border_radius,
+                      collection_image_ratio: block_settings.collection_images_aspect_ratio
                     %}
                   </div>
                 </div>
@@ -672,7 +673,7 @@
   .mega-menu__link-image {
     width: 100%;
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--menu-collection-image-ratio, 16 / 9);
     margin-bottom: var(--padding-sm);
     object-fit: cover;
     border-radius: var(--menu-image-border-radius);
@@ -698,7 +699,7 @@
     content: '';
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--menu-collection-image-ratio, 16 / 9);
     margin-bottom: var(--padding-sm);
     background-color: var(--color-foreground-muted);
     opacity: 0.1;
@@ -1188,6 +1189,19 @@
       ],
       "default": "16 / 9",
       "visible_if": "{{ block.settings.menu_style == 'featured_collections' }}"
+    },
+    {
+      "type": "select",
+      "id": "collection_images_aspect_ratio",
+      "label": "Image shape",
+      "options": [
+        { "value": "auto", "label": "Auto (photo's own shape)" },
+        { "value": "16 / 9", "label": "Wide (16:9)" },
+        { "value": "1 / 1", "label": "Square" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" }
+      ],
+      "default": "16 / 9",
+      "visible_if": "{{ block.settings.menu_style == 'collection_images' }}"
     },
     {
       "type": "range",

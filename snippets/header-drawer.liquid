@@ -51,7 +51,7 @@
 
 <header-drawer
   class="header-drawer {{ class }}"
-  style="--menu-image-border-radius: {{ image_border_radius }}px; --resource-card-corner-radius: {{ image_border_radius }}px;"
+  style="--menu-image-border-radius: {{ image_border_radius }}px; --resource-card-corner-radius: {{ image_border_radius }}px;{% if block_settings.collection_images_aspect_ratio != blank %} --menu-collection-image-ratio: {{ block_settings.collection_images_aspect_ratio }};{% endif %}"
 >
   <details
     id="Details-menu-drawer-container"
@@ -1196,7 +1196,7 @@
   .menu-drawer__link-image {
     width: 100%;
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--menu-collection-image-ratio, 16 / 9);
     object-fit: cover;
   }
 
@@ -1217,7 +1217,7 @@
     content: '';
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--menu-collection-image-ratio, 16 / 9);
     background-color: var(--color-foreground-muted);
     opacity: 0.1;
     border-radius: var(--menu-image-border-radius);
