@@ -872,7 +872,7 @@
                 "content_direction": "row",
                 "vertical_on_mobile": true,
                 "horizontal_alignment": "space-between",
-                "vertical_alignment": "flex-end",
+                "vertical_alignment": "center",
                 "align_baseline": false,
                 "horizontal_alignment_flex_direction_column": "flex-start",
                 "vertical_alignment_flex_direction_column": "flex-start",
@@ -1061,11 +1061,24 @@
                 "title",
                 "text"
               ]
+            },
+            "divider_BmrmLe": {
+              "type": "_divider",
+              "settings": {
+                "thickness": 1,
+                "corner_radius": "square",
+                "divider_color": "#dccfd3",
+                "width_percent": 100,
+                "padding-block-start": 0,
+                "padding-block-end": 0
+              },
+              "blocks": {}
             }
           },
           "block_order": [
             "line",
-            "columns"
+            "columns",
+            "divider_BmrmLe"
           ]
         }
       },
@@ -1100,6 +1113,79 @@
         "border_color": "",
         "border_radius": 0,
         "anchor": "purity",
+        "line_width": 0,
+        "line_color": "",
+        "padding-block-start": 64,
+        "padding-block-end": 96
+      }
+    },
+    "gold_markup_compare": {
+      "type": "section",
+      "blocks": {
+        "markup_compare": {
+          "type": "markup-comparison",
+          "settings": {
+            "eyebrow": "The difference",
+            "heading": "Same gold, a fraction of the markup.",
+            "text": "<p>Every piece of jewelry is priced in two parts: <strong>the gold inside it</strong>, and <strong>the markup on top</strong>, which covers design, craftsmanship and the jeweler's margin.</p><p>The gold is worth the same wherever you buy it. The markup is where prices differ: conventional jewelers usually charge <strong>8 to 10×</strong> the value of the gold. Aura charges <strong>1.75×</strong>, and shows it on every piece.</p>",
+            "weight": 5,
+            "conventional_markup": 8,
+            "aura_markup": "1.75",
+            "chart_height": 380,
+            "modeled_label": "Modeled on",
+            "piece_word": "piece",
+            "gold_word": "gold",
+            "today_label": "18k gold today",
+            "markup_word": "Markup",
+            "gold_label": "Gold",
+            "aura_total_note": "[x] the gold value",
+            "conv_total_note": "[x] the gold value",
+            "same_gold_note": "for the same gold",
+            "aura_name": "Aura",
+            "aura_sub": "Disclosed markup",
+            "conv_name": "Conventional",
+            "conv_sub": "Typical markup",
+            "text_color": "{{ settings.color_palette.color1 }}",
+            "muted_color": "{{ settings.color_palette.color9 }}",
+            "plum_color": "{{ settings.color_palette.background }}",
+            "gold_color": "#c4a35a",
+            "background_color": "{{ settings.color_palette.color10 }}",
+            "padding-block-start": 0,
+            "padding-block-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "markup_compare"
+      ],
+      "name": "Markup comparison",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 32,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "{{ settings.color_palette.color10 }}",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "anchor": "markup",
         "line_width": 0,
         "line_color": "",
         "padding-block-start": 64,
@@ -1482,8 +1568,26 @@
             "padding-inline-end": 0
           },
           "blocks": {
+            "logo_title": {
+              "type": "logo-heading",
+              "settings": {
+                "light_logo": true,
+                "text": "only works with solid 18k gold.",
+                "tag": "h2",
+                "font_size": 56,
+                "font_size_mobile": 40,
+                "logo_height": 80,
+                "logo_lift": 4,
+                "alignment": "center",
+                "text_color": "{{ settings.color_palette.color10 }}",
+                "padding-block-start": 0,
+                "padding-block-end": 0
+              },
+              "blocks": {}
+            },
             "title": {
               "type": "text",
+              "disabled": true,
               "settings": {
                 "text": "<h2>Aura only works with solid 18k gold.</h2>",
                 "width": "100%",
@@ -1507,8 +1611,7 @@
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
               },
-              "blocks": {},
-              "disabled": true
+              "blocks": {}
             },
             "note": {
               "type": "text",
@@ -1534,23 +1637,6 @@
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "logo_title": {
-              "type": "logo-heading",
-              "settings": {
-                "light_logo": true,
-                "text": "only works with solid 18k gold.",
-                "tag": "h2",
-                "font_size": 56,
-                "font_size_mobile": 40,
-                "logo_height": 80,
-                "logo_lift": 4,
-                "alignment": "center",
-                "text_color": "{{ settings.color_palette.color10 }}",
-                "padding-block-start": 0,
-                "padding-block-end": 0
               },
               "blocks": {}
             }
@@ -2739,66 +2825,6 @@
         "line_width": 0,
         "line_color": "",
         "padding-block-start": 44,
-        "padding-block-end": 96
-      }
-    },
-    "gold_markup_compare": {
-      "type": "section",
-      "name": "Markup comparison",
-      "blocks": {
-        "markup_compare": {
-          "type": "markup-comparison",
-          "settings": {
-            "eyebrow": "The difference",
-            "heading": "Same gold, a fraction of the markup.",
-            "text": "<p>Every piece of jewelry is priced in two parts: <strong>the gold inside it</strong>, and <strong>the markup on top</strong>, which covers design, craftsmanship and the jeweler's margin.</p><p>The gold is worth the same wherever you buy it. The markup is where prices differ: conventional jewelers usually charge <strong>8 to 10×</strong> the value of the gold. Aura charges <strong>1.75×</strong>, and shows it on every piece.</p>",
-            "weight": 5,
-            "conventional_markup": 8,
-            "aura_markup": "1.75",
-            "chart_height": 380,
-            "text_color": "{{ settings.color_palette.color1 }}",
-            "muted_color": "{{ settings.color_palette.color9 }}",
-            "plum_color": "{{ settings.color_palette.background }}",
-            "gold_color": "#c4a35a",
-            "background_color": "{{ settings.color_palette.color10 }}",
-            "padding-block-start": 0,
-            "padding-block-end": 0
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "markup_compare"
-      ],
-      "settings": {
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "align_baseline": false,
-        "horizontal_alignment_flex_direction_column": "flex-start",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 32,
-        "section_width": "page-width",
-        "section_height": "",
-        "section_height_custom": 50,
-        "background_media": "none",
-        "background_color": "{{ settings.color_palette.color10 }}",
-        "video_position": "cover",
-        "background_image_position": "cover",
-        "toggle_overlay": false,
-        "overlay_color": "#00000026",
-        "overlay_style": "solid",
-        "gradient_direction": "to top",
-        "border": "none",
-        "border_width": 1,
-        "border_opacity": 100,
-        "border_color": "",
-        "border_radius": 0,
-        "anchor": "markup",
-        "line_width": 0,
-        "line_color": "",
-        "padding-block-start": 64,
         "padding-block-end": 96
       }
     }
