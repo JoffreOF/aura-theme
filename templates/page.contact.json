@@ -190,6 +190,10 @@
                     "show_labels": true,
                     "stack_fields": false,
                     "show_phone": false,
+                    "show_reference_upload": false,
+                    "reference_label": "Have a reference in mind? Feel free to upload it",
+                    "reference_upload_url": "https://aura-gold-price.helloauracapital.workers.dev/references",
+                    "phone_required": false,
                     "name_label": "Name",
                     "email_label": "Email",
                     "phone_label": "",
@@ -516,7 +520,7 @@
                 "quick": {
                   "type": "text",
                   "settings": {
-                    "text": "<p><a href=\"/pages/frequently-asked-questions#orders-shipping\" title=\"/pages/frequently-asked-questions#orders-shipping\">Shipping & delivery times</a></p><p><a href=\"/pages/frequently-asked-questions#returns-exchanges\" title=\"/pages/frequently-asked-questions#returns-exchanges\">Returns & exchanges</a></p><p><a href=\"/pages/frequently-asked-questions#size-guide\" title=\"/pages/frequently-asked-questions#size-guide\">Size guide</a></p><p><a href=\"/pages/frequently-asked-questions\" title=\"/pages/frequently-asked-questions\">All FAQs</a></p>",
+                    "text": "<p><a href=\"/pages/frequently-asked-questions#orders-shipping\" title=\"/pages/frequently-asked-questions#orders-shipping\">Shipping & delivery times</a></p><p><a href=\"/pages/frequently-asked-questions#returns-exchanges\" title=\"/pages/frequently-asked-questions#returns-exchanges\">Returns & exchanges</a></p><p><a href=\"/pages/frequently-asked-questions#size-guide\" title=\"/pages/frequently-asked-questions#size-guide\">Size guide</a></p><p><a href=\"/pages/frequently-asked-questions\" title=\"/pages/frequently-asked-questions\">All FAQs</a></p><p><a href=\"/pages/libro-de-reclamaciones\">Libro de Reclamaciones</a></p>",
                     "width": "100%",
                     "max_width": "none",
                     "alignment": "left",
@@ -542,6 +546,7 @@
                 },
                 "line_4": {
                   "type": "_divider",
+                  "disabled": true,
                   "settings": {
                     "thickness": 1,
                     "corner_radius": "square",
@@ -554,6 +559,7 @@
                 },
                 "company_label": {
                   "type": "text",
+                  "disabled": true,
                   "settings": {
                     "text": "<p>Company</p>",
                     "width": "100%",
@@ -581,6 +587,7 @@
                 },
                 "company": {
                   "type": "text",
+                  "disabled": true,
                   "settings": {
                     "text": "<p>Aura Capital Investments SAC</p><p>RUC 20616139879</p><p>Calle Las Lilas 167, Lince, Lima, Peru</p>",
                     "width": "100%",
@@ -608,6 +615,7 @@
                 },
                 "libro": {
                   "type": "text",
+                  "disabled": true,
                   "settings": {
                     "text": "<p><a href=\"/pages/libro-de-reclamaciones\">Libro de Reclamaciones</a></p>",
                     "width": "100%",
@@ -794,6 +802,10 @@
             "show_labels": false,
             "stack_fields": false,
             "show_phone": true,
+            "show_reference_upload": false,
+            "reference_label": "Have a reference in mind? Feel free to upload it",
+            "reference_upload_url": "https://aura-gold-price.helloauracapital.workers.dev/references",
+            "phone_required": false,
             "name_label": "",
             "email_label": "",
             "phone_label": "",
