@@ -1881,7 +1881,7 @@
                 "text_12": {
                   "type": "text",
                   "settings": {
-                    "text": "<h3>Spot price</h3>",
+                    "text": "<h3>spot price</h3>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
@@ -1984,7 +1984,7 @@
                 "text_14": {
                   "type": "text",
                   "settings": {
-                    "text": "<h3>Troy ounce</h3>",
+                    "text": "<h3>troy ounce</h3>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
@@ -2240,7 +2240,7 @@
                 "text_18": {
                   "type": "text",
                   "settings": {
-                    "text": "<h3>Markup</h3>",
+                    "text": "<h3>markup</h3>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
@@ -2343,7 +2343,7 @@
                 "text_20": {
                   "type": "text",
                   "settings": {
-                    "text": "<h3>Mark-to-market</h3>",
+                    "text": "<h3>mark-to-market</h3>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
@@ -2446,7 +2446,7 @@
                 "text_22": {
                   "type": "text",
                   "settings": {
-                    "text": "<h3>Liquidity</h3>",
+                    "text": "<h3>liquidity</h3>",
                     "width": "fit-content",
                     "max_width": "none",
                     "alignment": "left",
