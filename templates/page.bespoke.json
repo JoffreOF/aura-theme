@@ -590,11 +590,34 @@
                 "padding-inline-end": 0
               },
               "blocks": {
+                "step_image_01": {
+                  "type": "image",
+                  "name": "Step 1 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
                 "numbered_step_01": {
                   "type": "numbered-step",
                   "settings": {
                     "number": "01",
-                    "title": "Design consultation",
+                    "title": "design consultation",
                     "text": "A personal conversation about the piece you have in mind: a design you've fallen in love with, a sketch, a fleeting idea or simply a feeling.",
                     "note": "",
                     "note_size": 11,
@@ -638,29 +661,6 @@
                     "body_opacity": 80,
                     "padding-block-start": 18,
                     "padding-block-end": 18
-                  },
-                  "blocks": {}
-                },
-                "step_image_01": {
-                  "type": "image",
-                  "name": "Step 1 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
                   },
                   "blocks": {}
                 }
@@ -713,11 +713,34 @@
                 "padding-inline-end": 0
               },
               "blocks": {
+                "step_image_02": {
+                  "type": "image",
+                  "name": "Step 2 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
                 "numbered_step_02": {
                   "type": "numbered-step",
                   "settings": {
                     "number": "02",
-                    "title": "Sourcing your gemstones",
+                    "title": "sourcing your gemstones",
                     "text": "We select the stones for your piece, whether natural, precious, semi-precious or laboratory-grown.",
                     "note": "",
                     "note_size": 11,
@@ -761,29 +784,6 @@
                     "body_opacity": 80,
                     "padding-block-start": 18,
                     "padding-block-end": 18
-                  },
-                  "blocks": {}
-                },
-                "step_image_02": {
-                  "type": "image",
-                  "name": "Step 2 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
                   },
                   "blocks": {}
                 }
@@ -836,11 +836,34 @@
                 "padding-inline-end": 0
               },
               "blocks": {
+                "step_image_03": {
+                  "type": "image",
+                  "name": "Step 3 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
                 "numbered_step_03": {
                   "type": "numbered-step",
                   "settings": {
                     "number": "03",
-                    "title": "Custom CAD render",
+                    "title": "custom CAD render",
                     "text": "You see your piece in 3D and approve it before anything is cast.",
                     "note": "",
                     "note_size": 11,
@@ -884,29 +907,6 @@
                     "body_opacity": 80,
                     "padding-block-start": 18,
                     "padding-block-end": 18
-                  },
-                  "blocks": {}
-                },
-                "step_image_03": {
-                  "type": "image",
-                  "name": "Step 3 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
                   },
                   "blocks": {}
                 }
@@ -959,11 +959,34 @@
                 "padding-inline-end": 0
               },
               "blocks": {
+                "step_image_04": {
+                  "type": "image",
+                  "name": "Step 4 photo",
+                  "settings": {
+                    "link": "",
+                    "image_ratio": "landscape",
+                    "width": "fill",
+                    "custom_width": 100,
+                    "width_mobile": "fill",
+                    "custom_width_mobile": 100,
+                    "height": "fit",
+                    "border": "none",
+                    "border_width": 1,
+                    "border_opacity": 100,
+                    "border_color": "",
+                    "border_radius": 12,
+                    "padding-block-start": 0,
+                    "padding-block-end": 8,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
                 "numbered_step_04": {
                   "type": "numbered-step",
                   "settings": {
                     "number": "04",
-                    "title": "Handcrafted in solid 18k gold",
+                    "title": "handcrafted in solid 18k gold",
                     "text": "Our Peruvian artisans craft the final piece, with exceptional craftsmanship and attention to detail.",
                     "note": "",
                     "note_size": 11,
@@ -1007,29 +1030,6 @@
                     "body_opacity": 80,
                     "padding-block-start": 18,
                     "padding-block-end": 18
-                  },
-                  "blocks": {}
-                },
-                "step_image_04": {
-                  "type": "image",
-                  "name": "Step 4 photo",
-                  "settings": {
-                    "link": "",
-                    "image_ratio": "landscape",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 12,
-                    "padding-block-start": 0,
-                    "padding-block-end": 8,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
                   },
                   "blocks": {}
                 }
