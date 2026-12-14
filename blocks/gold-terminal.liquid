@@ -53,7 +53,7 @@
     assign g18_cents = gram_price | times: 100 | round
     assign g18_text = g18_cents | money_without_currency
 
-    assign keys = 'w1,m1,m6,ytd,y1,y5,y10,max' | split: ','
+    assign keys = 'w1,m1,m6,ytd,y1,y5,max' | split: ','
     capture strings_json
       echo '{"label":'
       echo 'blocks.gold_terminal.label' | t | json
@@ -119,7 +119,7 @@
         "terminal": true,
         "points": {{ points_json }},
         "defaultRange": {{ s.default_range | json }},
-        "ranges": ["w1", "m1", "m6", "ytd", "y1", "y5", "y10", "max"],
+        "ranges": ["w1", "m1", "m6", "ytd", "y1", "y5", "max"],
         "hideShort": {{ s.hide_short_ranges | json }},
         "symbol": "$",
         "weight": {{ s.example_weight | json }},
@@ -578,7 +578,6 @@
         { "value": "ytd", "label": "YTD" },
         { "value": "y1", "label": "1Y" },
         { "value": "y5", "label": "5Y" },
-        { "value": "y10", "label": "10Y" },
         { "value": "max", "label": "Max" }
       ],
       "default": "y1"

@@ -17155,6 +17155,24 @@
         "step": 1,
         "unit": "px",
         "default": 12
+      },
+      {
+        "type": "header",
+        "content": "Currency selector"
+      },
+      {
+        "type": "checkbox",
+        "id": "localization_currency_only",
+        "label": "Show currencies instead of countries",
+        "info": "The header selector lists one line per currency (PEN S/, USD $) instead of each country.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "localization_currencies",
+        "label": "Currencies to show",
+        "info": "Currency codes, separated by commas, in this order.",
+        "default": "PEN,USD"
       }
     ]
   }

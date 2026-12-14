@@ -73,7 +73,7 @@
           "static": true,
           "settings": {
             "menu": "header-menu",
-            "background_color": "{{ settings.color_palette.color2 }}",
+            "background_color": "{{ settings.color_palette.color6 }}",
             "text_color": "",
             "type_font_primary_size": "0.875rem",
             "menu_font_style": "inverse",
@@ -82,6 +82,7 @@
             "menu_style": "collection_images",
             "featured_products_aspect_ratio": "4 / 5",
             "featured_collections_aspect_ratio": "16 / 9",
+            "collection_images_aspect_ratio": "1 / 1",
             "image_border_radius": 0,
             "navigation_bar": false,
             "background_color_navigation_bar": "{{ settings.color_palette.background }}",
