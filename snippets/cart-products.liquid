@@ -252,10 +252,11 @@
                       {%- endif -%}
 
                       {%- liquid
+                        # "Gold" is for checkout and the order (assets/product-form.js); the bag has its own weight line below
                         assign has_visible_properties = false
                         for property in item.properties
                           assign property_first_char = property.first | slice: 0
-                          if property.last != blank and property_first_char != '_'
+                          if property.last != blank and property_first_char != '_' and property.first != 'Gold'
                             assign has_visible_properties = true
                             break
                           endif
@@ -265,7 +266,7 @@
                         <dl class="cart-items__properties">
                           {%- for property in item.properties -%}
                             {%- assign property_first_char = property.first | slice: 0 -%}
-                            {%- if property.last != blank and property_first_char != '_' -%}
+                            {%- if property.last != blank and property_first_char != '_' and property.first != 'Gold' -%}
                               <div class="cart-items__property">
                                 <dt>{{ property.first }}:</dt>
                                 <dd>

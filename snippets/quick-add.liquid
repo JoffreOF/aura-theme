@@ -88,9 +88,11 @@
   data-renders-both-buttons="{% if render_add and render_choose %}true{% endif %}"
 >
   {% if render_add %}
+    {%- capture gold_weights -%}{%- render 'gold-line-weights', product: product -%}{%- endcapture -%}
     <product-form-component
       data-section-id="{{ section_id }}"
       data-product-id="{{ product.id }}"
+      data-gold-weights="{{ gold_weights | strip | escape }}"
       on:submit="/handleSubmit"
       class="quick-add__product-form-component"
     >

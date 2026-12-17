@@ -1,0 +1,38 @@
+{%- doc -%}
+  Gold weight of every variant as JSON ({"variant id": "1.4 g · 18k"}), for product-form-component's data-gold-weights.
+  assets/product-form.js sends the one of the variant being added as the line item property "Gold", so checkout, the
+  order and the confirmation email show it. Information only: prices and the portfolio never read it.
+  Up to two decimals, without trailing zeros (1.4, 1.88, 3). Variants without gold.weight_g are left out.
+
+  @param {object} product - The product object
+{%- enddoc -%}
+
+{%- liquid
+  assign separator = ''
+  echo '{'
+  for variant in product.variants
+    assign weight = variant.metafields.gold.weight_g.value
+    if weight != blank and weight > 0
+      assign scaled = weight | times: 100 | round
+      assign cents = scaled | modulo: 100
+      assign grams = scaled | minus: cents | divided_by: 100
+      assign last_digit = cents | modulo: 10
+      if cents > 0 and last_digit == 0
+        assign tenths = cents | divided_by: 10
+        assign grams = grams | append: '.' | append: tenths
+      elsif cents > 9
+        assign grams = grams | append: '.' | append: cents
+      elsif cents > 0
+        assign grams = grams | append: '.0' | append: cents
+      endif
+      assign gold_line = grams | append: ' g · 18k' | json
+      echo separator
+      echo '"'
+      echo variant.id
+      echo '":'
+      echo gold_line
+      assign separator = ','
+    endif
+  endfor
+  echo '}'
+-%}
