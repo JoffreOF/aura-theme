@@ -299,7 +299,12 @@ function init(root) {
     let lines = [];
     try {
       const cart = await (await fetch('/cart.js', { headers: { Accept: 'application/json' } })).json();
-      lines = cart.items.map((item) => ({ variantId: String(item.variant_id), quantity: item.quantity }));
+      // The proxy builds a new cart, so each piece's properties (gold weight, engraving) must travel with it.
+      lines = cart.items.map((item) => ({
+        variantId: String(item.variant_id),
+        quantity: item.quantity,
+        properties: item.properties || {},
+      }));
     } catch (error) {
       lines = [];
     }
