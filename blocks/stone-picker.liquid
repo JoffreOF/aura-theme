@@ -88,12 +88,30 @@
             assign row_meta = entry.origin.value | default: entry.tier.value
           endif
 
+          comment
+            Not offered = switched off in the Stone library, or sold out in every size. Those rows are left out when
+            the Unavailable stones setting is Hide (client, 2026-12-17). A stone that is only sold out in the selected size
+            stays in the list, greyed out.
+          endcomment
           assign disabled = false
+          assign offered = true
           if entry and entry.available.value == false
             assign disabled = true
-          endif
-          if value.available == false
+            assign offered = false
+          elsif value.available == false
             assign disabled = true
+            assign offered = false
+            assign stone_index = stone_option.position | minus: 1
+            for candidate in product.variants
+              if candidate.available and candidate.options[stone_index] == value.name
+                assign offered = true
+                break
+              endif
+            endfor
+          endif
+          assign hide_row = false
+          if offered == false and block.settings.unavailable_stones != 'show'
+            assign hide_row = true
           endif
 
           assign row_price = ''
@@ -102,8 +120,12 @@
           elsif entry.included.value == true
             assign row_price = 'blocks.stone_picker.included' | t
           elsif block.settings.price_display == 'premium'
-            if entry.premium.value > 0
-              assign premium_cents = entry.premium.value | times: 100 | round
+            assign stone_price = value.variant.metafields.gold.stone_price.value
+            if stone_price == blank
+              assign stone_price = entry.premium.value
+            endif
+            if stone_price > 0
+              assign premium_cents = stone_price | times: 100 | round
               assign row_price = premium_cents | money_without_trailing_zeros | prepend: '+ '
             endif
           elsif base_cents != nil and value.variant
@@ -119,6 +141,7 @@
           {%- assign selected_name = value.name -%}
           {%- assign selected_price = row_price -%}
         {%- endif -%}
+        {%- if hide_row -%}{%- continue -%}{%- endif -%}
         <button
           type="button"
           class="stone-picker__option"
@@ -357,6 +380,17 @@
       ],
       "default": "difference",
       "info": "Price difference compares with the included stone (Zircon) at the selected size."
+    },
+    {
+      "type": "select",
+      "id": "unavailable_stones",
+      "label": "Unavailable stones",
+      "options": [
+        { "value": "hide", "label": "Hide" },
+        { "value": "show", "label": "Show in grey as Not available" }
+      ],
+      "default": "hide",
+      "info": "Unavailable: switched off in the Stone library, or sold out in every size."
     },
     {
       "type": "checkbox",

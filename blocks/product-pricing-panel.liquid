@@ -13,7 +13,8 @@
 
   comment
     Stone pieces (a "Stone" option): the selected stone's entry in the Stone library (metaobjects "stone", by label).
-    Its premium is shown as its own part; craftsmanship = price - gold value - stone premium; the markup line reads
+    Its price is gold.stone_price on the variant (the stones of this piece, in USD before markup); a piece without it
+    falls back to the library's flat premium. It is shown as its own part; craftsmanship = price - gold value - stone premium; the markup line reads
     gold.markup_stones when it exists.
   endcomment
   assign stone_value = ''
@@ -37,13 +38,21 @@
     endif
   endif
   assign stone_cents = 0
-  if stone_entry and stone_entry.included.value != true and stone_entry.premium.value > 0
+  assign has_stone = false
+  if stone_entry
+    assign has_stone = true
+  endif
+  assign stone_price = variant.metafields.gold.stone_price.value
+  if stone_value != blank and stone_price != blank
+    assign has_stone = true
+    assign stone_cents = stone_price | times: 100 | round
+  elsif stone_entry and stone_entry.included.value != true and stone_entry.premium.value > 0
     assign stone_cents = stone_entry.premium.value | times: 100 | round
   endif
   # Rings use the stone markup too (decided 2026-12-01; the price job does the same for product type Rings).
   assign product_type = product.type | strip | downcase
   if shop.metafields.gold.markup_stones.value != blank
-    if stone_entry or product_type == 'rings' or product_type == 'ring'
+    if stone_value != blank or product_type == 'rings' or product_type == 'ring'
       assign markup = shop.metafields.gold.markup_stones.value
     endif
   endif
@@ -59,7 +68,7 @@
       assign gold_text = gold_cents | money
       assign craft_text = craft_cents | money
       assign stone_text = stone_cents | money
-      if stone_entry.included.value == true or stone_cents == 0
+      if stone_cents == 0
         assign stone_text = 'blocks.pricing_panel.stone_included' | t
       endif
       comment
@@ -165,7 +174,7 @@
 -%}
 
 <variant-live
-  class="pricing-panel spacing-style pricing-panel--bar-{{ block.settings.bar_style | default: 'flat' }}{% if stone_entry %} pricing-panel--stone{% endif %}"
+  class="pricing-panel spacing-style pricing-panel--bar-{{ block.settings.bar_style | default: 'flat' }}{% if has_stone %} pricing-panel--stone{% endif %}"
   data-block-id="{{ block.id }}"
   data-product-id="{{ product.id }}"
   style="
@@ -194,7 +203,7 @@
 
     <div class="pricing-panel__bar" aria-hidden="true">
       <span class="pricing-panel__bar-gold" style="width: {{ gold_share }}%"></span>
-      {%- if stone_entry and stone_cents > 0 -%}
+      {%- if has_stone and stone_cents > 0 -%}
         <span class="pricing-panel__bar-stone" style="width: {{ stone_share }}%; {{ stone_swatch }}"></span>
       {%- endif -%}
       <span class="pricing-panel__bar-craft"></span>
@@ -210,7 +219,7 @@
           <span class="pricing-panel__detail">{{ 'blocks.pricing_panel.gold_detail' | t: grams: grams, price: gram_price_text }}</span>
         {%- endif -%}
       </div>
-      {%- if stone_entry -%}
+      {%- if has_stone -%}
         <div class="pricing-panel__column">
           <span class="pricing-panel__label"><i class="pricing-panel__square pricing-panel__square--stone" style="{{ stone_swatch }}"></i>{{ 'blocks.pricing_panel.stone' | t }}</span>
           <span class="pricing-panel__amount">{{ stone_text }}</span>
@@ -509,7 +518,7 @@
       "type": "checkbox",
       "id": "show_stone",
       "label": "Show the stone as its own part",
-      "info": "Products with a Stone option: the premium from Content > Metaobjects > Stone. The markup line then reads gold.markup_stones when it exists.",
+      "info": "Products with a Stone option: the variant's gold.stone_price, else the premium from Content > Metaobjects > Stone. The markup line then reads gold.markup_stones when it exists.",
       "default": true
     },
     {
