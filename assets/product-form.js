@@ -14,6 +14,10 @@ const ERROR_BUTTON_REENABLE_DELAY = 1000;
 // Success message display duration for screen readers
 const SUCCESS_MESSAGE_DISPLAY_DURATION = 5000;
 
+// Line item property with the gold weight ("1.4 g · 18k"), shown at checkout and on the order.
+// The bag hides it by this name (snippets/cart-products.liquid) because it has its own weight line.
+const GOLD_PROPERTY = 'Gold';
+
 /**
  * @typedef {HTMLElement & {
  *   source: Element,
@@ -250,6 +254,20 @@ class ProductFormComponent extends Component {
     return /** @type {HTMLInputElement | null} */ (this.querySelector('input[name="id"]'))?.value;
   }
 
+  /**
+   * Gold weight text of a variant, from data-gold-weights (snippets/gold-line-weights.liquid).
+   * Looked up by the variant being added, never by what the page shows, so a fast size change can't send the wrong one.
+   * @param {FormDataEntryValue | string | null} variantId
+   * @returns {string | null} Null when the variant has no weight; the piece is then added without the line.
+   */
+  #getGoldLine(variantId) {
+    try {
+      return JSON.parse(this.dataset.goldWeights || '{}')[String(variantId)] ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   async #refreshCart() {
     /** @type {import('@theme/component-cart-items').CartItemsComponent | null} */
     const cartItemsComponent = document.querySelector('cart-items-component');
@@ -425,6 +443,9 @@ class ProductFormComponent extends Component {
     if (overrideQuantity !== undefined) {
       formData.set('quantity', overrideQuantity.toString());
     }
+
+    const goldLine = this.#getGoldLine(formData.get('id'));
+    if (goldLine) formData.set(`properties[${GOLD_PROPERTY}]`, goldLine);
 
     const cartItemsComponents = document.querySelectorAll('cart-items-component');
     let cartItemComponentsSectionIds = [];
@@ -615,10 +636,14 @@ class ProductFormComponent extends Component {
     );
 
     const payload = {
-      items: items.map((item) => ({
-        id: Number(item.variantId),
-        quantity: item.quantity,
-      })),
+      items: items.map((item) => {
+        const goldLine = this.#getGoldLine(item.variantId);
+        return {
+          id: Number(item.variantId),
+          quantity: item.quantity,
+          ...(goldLine ? { properties: { [GOLD_PROPERTY]: goldLine } } : {}),
+        };
+      }),
       sections: cartItemComponentsSectionIds.join(','),
     };
 
