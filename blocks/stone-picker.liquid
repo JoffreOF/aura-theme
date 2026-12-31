@@ -178,6 +178,9 @@
         {{- rows -}}
       </div>
     </stone-picker>
+    {%- if block.settings.note != blank -%}
+      <p class="stone-picker__note">{{ block.settings.note | escape }}</p>
+    {%- endif -%}
   </variant-live>
 
   {%- if block.settings.hide_option_buttons -%}
@@ -214,6 +217,13 @@
   .stone-picker {
     position: relative;
     display: block;
+  }
+
+  .stone-picker__note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
   }
 
   .stone-picker__toggle {
@@ -397,6 +407,13 @@
       "id": "hide_option_buttons",
       "label": "Hide the Stone row in the variant picker",
       "default": true
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Note under the stones",
+      "default": "Color as shown. Other colors on request, ask us about availability.",
+      "info": "Leave empty to hide it."
     },
     {
       "type": "header",

@@ -197,6 +197,7 @@ if (!customElements.get('add-to-cart-component')) {
  * @property {string | null} intendedVariantId - The selected option's data-variant-id, when present.
  * @property {Promise<unknown> | null} pendingVariantChange - The server-side section fetch for the clicked selection.
  * @property {string | null} variantResolutionUrl - A section-rendering URL that resolves the clicked selection.
+ * @property {Record<string, string>} properties - The form's line item properties (e.g. the engraved letter) when Add was clicked.
  *
  * @typedef {object} QuantityConstraints
  * @property {string} min
@@ -367,7 +368,25 @@ class ProductFormComponent extends Component {
       intendedVariantId: selectedOption?.dataset.variantId ?? null,
       pendingVariantChange: this.#pendingVariantChange,
       variantResolutionUrl: picker && selectedOption ? picker.buildRequestUrl(selectedOption) : null,
+      properties: this.#getFormProperties(),
     };
+  }
+
+  /**
+   * The form's filled-in line item properties (fields named properties[...], including inputs linked with form=),
+   * so a queued add keeps them (Aura, 2026-12-31: the Studded charm's letter).
+   * @returns {Record<string, string>}
+   */
+  #getFormProperties() {
+    const form = this.querySelector('form');
+    /** @type {Record<string, string>} */
+    const properties = {};
+    if (!form) return properties;
+    for (const [name, value] of new FormData(form).entries()) {
+      const match = /^properties\[(.+)\]$/.exec(name);
+      if (match?.[1] && typeof value === 'string' && value.trim() !== '') properties[match[1]] = value;
+    }
+    return properties;
   }
 
   /**
@@ -604,7 +623,7 @@ class ProductFormComponent extends Component {
       });
   }
 
-  /** @param {Array<{variantId: string, quantity: number}>} items */
+  /** @param {Array<{variantId: string, quantity: number, properties?: Record<string, string>}>} items */
   #processBatchAddToCart(items) {
     if (items.length === 0) return;
 
@@ -638,10 +657,11 @@ class ProductFormComponent extends Component {
     const payload = {
       items: items.map((item) => {
         const goldLine = this.#getGoldLine(item.variantId);
+        const properties = { ...(item.properties ?? {}), ...(goldLine ? { [GOLD_PROPERTY]: goldLine } : {}) };
         return {
           id: Number(item.variantId),
           quantity: item.quantity,
-          ...(goldLine ? { properties: { [GOLD_PROPERTY]: goldLine } } : {}),
+          ...(Object.keys(properties).length ? { properties } : {}),
         };
       }),
       sections: cartItemComponentsSectionIds.join(','),
@@ -973,7 +993,7 @@ class ProductFormComponent extends Component {
     const queuedItems = [...this.#addToCartQueue];
     this.#addToCartQueue = [];
 
-    /** @type {Array<{variantId: string, quantity: number}>} */
+    /** @type {Array<{variantId: string, quantity: number, properties: Record<string, string>}>} */
     const resolvedItems = [];
     for (const item of queuedItems) {
       const resolvedItem = await this.#resolveQueuedAddToCartItem(item);
@@ -987,7 +1007,7 @@ class ProductFormComponent extends Component {
 
   /**
    * @param {QueuedAddToCartItem} item
-   * @returns {Promise<{variantId: string, quantity: number} | null>}
+   * @returns {Promise<{variantId: string, quantity: number, properties: Record<string, string>} | null>}
    */
   async #resolveQueuedAddToCartItem(item) {
     const { variantId, quantityConstraints } = await this.#resolveQueuedVariant(item);
@@ -996,6 +1016,7 @@ class ProductFormComponent extends Component {
     return {
       variantId,
       quantity: this.#normalizeQueuedQuantity(item.quantity, quantityConstraints),
+      properties: item.properties,
     };
   }
 
